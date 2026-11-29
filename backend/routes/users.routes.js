@@ -11,11 +11,13 @@ router.post('/recover', userController.validateRecovery)
 
 router.post('/autenticar', userController.autentincarDados)    
 
-router.post('/recuperar-usuario', userController.recuperarUsuario)
+router.post('/recuperacao-usuario/solicitar', userController.recuperarUsuario)
 
 router.post('/recuperar-usuario/confirmar', userController.confirmarRecuperarUsuario)
 
-router.post('/solicitar-codigo-recuperacao', userController.solicitarCodigoRecuperacaoSenha)
+router.post('/recuperacao-senha/codigo', userController.solicitarCodigoRecuperacaoSenha)
+
+router.post('/recuperacao-senha/autorizar', userController.autorizarTrocarSenha)    
 
 router.get('/', userController.listarTodosUsuarios)
 

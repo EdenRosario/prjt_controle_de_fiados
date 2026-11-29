@@ -36,7 +36,7 @@ export class codigosRecuperacao {
 
     async buscarCodigoRecuperacaoNaoUtilizado(usuarioId) {
 
-        if(!usuarioId){
+        if (!usuarioId) {
             throw new Error("Parametro não informado")
         }
 
@@ -54,8 +54,8 @@ export class codigosRecuperacao {
 
     async atualizarCodigoRecuperacaoNaoUtilizado(codigoHash, codigoId) {
 
-        if(!codigoHash || !codigoId){
-            throw new Error ("Parametros não informados")
+        if (!codigoHash || !codigoId) {
+            throw new Error("Parametros não informados")
         }
 
         const [codigoAtualizado] = await sql`
@@ -82,29 +82,73 @@ export class codigosRecuperacao {
         return codigoAtualizado
     }
 
-    async buscarCodigoNaoExipiradoNaoValidado(hashCodigoRecuperacao){
-
-            const resultado = await sql`
+    async buscarCodigoNaoExipiradoNaoValidado(email) {
+        const resultado = await sql`
         SELECT
-            cr.id,
-            cr.usuario_id,
-            cr.codigo,
-            cr.expiracao,
-            cr.validado,
-            cr.utilizado,
-            cr.tentativas,
-            cr.criado_em,
-            u.email
+            cr.codigo_hash
         FROM codigos_recuperacao cr
         INNER JOIN usuarios u ON u.id = cr.usuario_id
-        WHERE cr.codigo_hash = ${hashCodigoRecuperacao}
+        WHERE u.email = ${email}
         AND cr.validado = FALSE
         AND cr.expiracao > NOW()
         AND cr.utilizado = FALSE;
     `;
 
-    return resultado[0] || null;
+        return resultado[0] || null;
+    }
+
+    async imcrementTentativas(email) {
+
+        const resultado = await sql`
+        UPDATE codigos_recuperacao cr
+        SET tentativas = tentativas + 1
+        FROM usuarios u
+        WHERE cr.usuario_id = u.id
+        AND u.email = ${email}
+        AND cr.validado = FALSE
+        AND cr.expiracao > NOW()
+        AND cr.utilizado = FALSE
+        RETURNING cr.tentativas;
+    `;
+
+        return resultado[0] || null;
+    }
+
+    async bloquearCodigoRecuperacao(email) {
+        const resultado = await sql`
+        UPDATE codigos_recuperacao cr
+        SET expiracao = NOW()
+        FROM usuarios u
+        WHERE cr.usuario_id = u.id
+        AND u.email = ${email}
+        AND cr.validado = FALSE
+        AND cr.utilizado = FALSE
+        AND cr.expiracao > NOW()
+        AND cr.tentativas >= 5
+        RETURNING cr.id;
+    `;
+
+        return resultado[0] || null;
+    }
+
+    async validarCodigoRecuperacao(hashCodigoRecuperacao) {
+
+        const resultado = await sql`
+
+        UPDATE codigos_recuperacao
+        SET validado = TRUE
+        WHERE codigo_hash = ${hashCodigoRecuperacao}
+        AND validado = FALSE
+        AND expiracao > NOW()
+        AND utilizado = FALSE
+        RETURNING id, usuario_id, validado;
+
+    `;
+
+        return resultado[0] || null;
 
     }
+
+    
 
 }

@@ -50,7 +50,7 @@ export const recuperarUsuario = async (email) => {
         }
         console.log("email recebido", email)
 
-        const response = await fetch(`${API_URL}/auth/recuperar-usuario`, {
+        const response = await fetch(`${API_URL}/auth/recuperacao-usuario/solicitar`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

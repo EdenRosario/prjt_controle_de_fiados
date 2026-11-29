@@ -832,7 +832,7 @@ export const solicitarCodigoRecuperacaoSenha = async (req, res) => {
 
         return res.status(200).json({
             message: "Se os dados corresponderem a uma conta, enviaremos um código de recuperação para o e-mail cadastrado.",
-            codigo : codigoRecuperacaoParaEnviar
+            codigo: codigoRecuperacaoParaEnviar
         });
 
     } catch (error) {
@@ -845,65 +845,98 @@ export const solicitarCodigoRecuperacaoSenha = async (req, res) => {
 };
 
 
-export const recuperarSenha = async (req, res) => {
+export const autorizarTrocarSenha = async (req, res) => {
 
     try {
 
-        const {codigoRecuperacao, email} = req.body
+        let tokenParaEnviar = "";
+        const finalidade = "recuperar_senha"
+        const LIMIT_TENTATIVAS = 5;
+        const { codigoRecuperacao, email } = req.body;
 
-        if(!codigoRecuperacao || !email){
+        if (!codigoRecuperacao || !email) {
             return res.status(400).json({
                 message: "codigo ou email não recebidos"
             })
         }
 
         const hashCodigoRecuperacao = gerarHashCodigo(codigoRecuperacao);
-        
-       const registro = await codigoRecuperacaoRepository.buscarCodigoRecuperacaoNaoUtilizado(hashCodigoRecuperacao) 
 
-        let tokenParaEnviar = "";
+        const codigoBanco = await codigoRecuperacaoRepository.buscarCodigoNaoExipiradoNaoValidado(email)
 
-        
-        const usuario = await userRepository.recSenha(parametro)
-
-        if (!usuario) {
+        if (!codigoBanco) {
             return res.status(404).json({
-                message: "usuario não encontrado em nossa base de dados"
+                message: "Código de recuperação não encontrado ou indisponível"
             })
-        };
+        }
 
-        console.log(
-            usuario.id,
-            usuario.email
-        )
+        if (codigoBanco.codigo_hash !== hashCodigoRecuperacao) {
 
+            const resultado = await codigoRecuperacaoRepository.imcrementTentativas(email);
 
+            if (!resultado) {
+                return res.status(404).json({
+                    message: "Código de recuperação indisponível."
+                });
+            }
 
+            const tentativas = resultado.tentativas;
 
+            if (tentativas >= LIMIT_TENTATIVAS) {
+
+                const codigoBloqueado = await codigoRecuperacaoRepository.bloquearCodigoRecuperacao(email);
+
+                if (!codigoBloqueado) {
+                    return res.status(500).json({
+                        message: "Não foi possível bloquear o código de recuperação."
+                    });
+                }
+
+                return res.status(423).json({
+                    message: "codigo bloqueado por excesso de tentativas"
+                })
+
+            }
+            return res.status(400).json({
+                message: "codigo invalido, tente novamente",
+                tentativasRestantes: LIMIT_TENTATIVAS - tentativas
+            })
+        }
+
+        const codigoRecuperacaoValidado = await codigoRecuperacaoRepository.validarCodigoRecuperacao(hashCodigoRecuperacao)
+
+        if (!codigoRecuperacaoValidado || codigoRecuperacaoValidado.validado !== true) {
+            return res.status(404).json({
+                message: "Não foi possivel validar o codigo"
+            })
+        }
+
+        const usuarioId = codigoRecuperacaoValidado.usuario_id;
 
         const tokenPendente = await reaproveitarToken(
-            usuario.id,
+            usuarioId,
             finalidade
         )
 
         if (!tokenPendente) {
 
             const resultado = await criarSalvarToken(
-                usuario.id,
+                usuarioId,
                 finalidade
-            )
+            );
 
             if (!resultado?.token) {
                 return res.status(500).json({
                     message: "Falha ao gerar token"
-                })
-            }
+                });
+            };
 
-            tokenParaEnviar = resultado.token
+            tokenParaEnviar = resultado.token;
+
         } else {
 
-            novoToken = gerarToken();
-            tokenHash = gerarHashToken(novoToken)
+            let novoToken = gerarToken();
+            let tokenHash = gerarHashToken(novoToken)
 
             const resultado = await atualizarToken({
                 tokenNovoHash: tokenHash,
@@ -916,28 +949,13 @@ export const recuperarSenha = async (req, res) => {
                     message: "Falha ao atualizar token"
                 });
             };
-            tokenParaEnviar = resultado.token
+
+            tokenParaEnviar = novoToken;
         };
 
-        if (!process.env.PAGINA_REC_SENHA_URL) {
-            throw new Error("FRONTEND_URL não definida no ambiente do Render")
-        }
-
-        const linkVerificacao = `${process.env.PAGINA_REC_SENHA_URL}?token=${encodeURIComponent(tokenParaEnviar)}`;
-
-        const html = await montarEmailRecuperarSenha(
-            usuario.nome,
-            linkVerificacao
-        );
-
-        await enviarEmail(
-            usuario.email,
-            "Recuperação de senha | CFGestão",
-            html
-        )
-
         return res.status(200).json({
-            message: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação."
+            message: "O token de autorização para a troca de senha foi gerado com sucesso e será enviado",
+            tokenRecuperacao: tokenParaEnviar
         })
 
     } catch (error) {
