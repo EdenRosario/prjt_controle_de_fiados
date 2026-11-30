@@ -910,7 +910,7 @@ export const autorizarTrocarSenha = async (req, res) => {
                 message: "Não foi possivel validar o codigo"
             })
         }
-
+        console.log("[CODIGO VALIDADO] ", codigoRecuperacaoValidado)
         const usuarioId = codigoRecuperacaoValidado.usuario_id;
 
         const tokenPendente = await reaproveitarToken(
@@ -931,7 +931,7 @@ export const autorizarTrocarSenha = async (req, res) => {
                     message: "Falha ao gerar token"
                 });
             };
-            
+
             tokenParaEnviar = resultado.token;
 
         } else {
