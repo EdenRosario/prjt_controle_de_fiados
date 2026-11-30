@@ -872,7 +872,7 @@ export const autorizarTrocarSenha = async (req, res) => {
 
         if (codigoBanco.codigo_hash !== hashCodigoRecuperacao) {
 
-            const resultado = await codigoRecuperacaoRepository.imcrementTentativas(email);
+            const resultado = await codigoRecuperacaoRepository.incrementTentativas(email);
 
             if (!resultado) {
                 return res.status(404).json({
@@ -883,7 +883,7 @@ export const autorizarTrocarSenha = async (req, res) => {
             const tentativas = resultado.tentativas;
 
             if (tentativas >= LIMIT_TENTATIVAS) {
-                //corrigir
+
                 const codigoBloqueado = await codigoRecuperacaoRepository.bloquearCodigoRecuperacao(email);
 
                 if (!codigoBloqueado) {
@@ -902,10 +902,10 @@ export const autorizarTrocarSenha = async (req, res) => {
                 tentativasRestantes: LIMIT_TENTATIVAS - tentativas
             })
         }
-        //corrigir
+    
         const codigoRecuperacaoValidado = await codigoRecuperacaoRepository.validarCodigoRecuperacao(hashCodigoRecuperacao)
 
-        if (!codigoRecuperacaoValidado || codigoRecuperacaoValidado.validado !== true) {
+        if (!codigoRecuperacaoValidado) {
             return res.status(404).json({
                 message: "Não foi possivel validar o codigo"
             })
