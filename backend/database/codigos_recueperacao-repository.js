@@ -128,7 +128,7 @@ export class codigosRecuperacao {
         RETURNING usuario_id;
     `;
 
-        return resultado.length > 0;
+        return resultado[0] || null;
 
     }
 
