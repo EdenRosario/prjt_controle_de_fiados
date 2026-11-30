@@ -88,9 +88,19 @@ Content-Type: application/json
 }
 
 ###
-POST  http://localhost:3000/auth/solicitar-codigo-recuperacao
+POST  http://localhost:3000/auth/recuperacao-senha/codigo
 Content-Type: application/json
 
 {
         "parametro": "teste22@gmail.com"
 }
+
+###
+POST  http://localhost:3000/auth/recuperacao-senha/autorizar
+Content-Type: application/json
+
+{
+        "codigoRecuperacao": "962141",
+        "email": "teste22@gmail.com" 
+}
+

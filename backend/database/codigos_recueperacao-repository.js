@@ -36,7 +36,7 @@ export class codigosRecuperacao {
 
     async buscarCodigoRecuperacaoNaoUtilizado(usuarioId) {
 
-        if (!usuarioId) {
+        if(!usuarioId){
             throw new Error("Parametro não informado")
         }
 
@@ -54,8 +54,8 @@ export class codigosRecuperacao {
 
     async atualizarCodigoRecuperacaoNaoUtilizado(codigoHash, codigoId) {
 
-        if (!codigoHash || !codigoId) {
-            throw new Error("Parametros não informados")
+        if(!codigoHash || !codigoId){
+            throw new Error ("Parametros não informados")
         }
 
         const [codigoAtualizado] = await sql`
@@ -82,7 +82,8 @@ export class codigosRecuperacao {
         return codigoAtualizado
     }
 
-    async buscarCodigoNaoExipiradoNaoValidado(email) {
+   async buscarCodigoNaoExipiradoNaoValidado(email) {
+
         const resultado = await sql`
         SELECT
             cr.codigo_hash
@@ -95,60 +96,7 @@ export class codigosRecuperacao {
     `;
 
         return resultado[0] || null;
+        
     }
-
-    async imcrementTentativas(email) {
-
-        const resultado = await sql`
-        UPDATE codigos_recuperacao cr
-        SET tentativas = tentativas + 1
-        FROM usuarios u
-        WHERE cr.usuario_id = u.id
-        AND u.email = ${email}
-        AND cr.validado = FALSE
-        AND cr.expiracao > NOW()
-        AND cr.utilizado = FALSE
-        RETURNING cr.tentativas;
-    `;
-
-        return resultado[0] || null;
-    }
-
-    async bloquearCodigoRecuperacao(email) {
-        const resultado = await sql`
-        UPDATE codigos_recuperacao cr
-        SET expiracao = NOW()
-        FROM usuarios u
-        WHERE cr.usuario_id = u.id
-        AND u.email = ${email}
-        AND cr.validado = FALSE
-        AND cr.utilizado = FALSE
-        AND cr.expiracao > NOW()
-        AND cr.tentativas >= 5
-        RETURNING cr.id;
-    `;
-
-        return resultado[0] || null;
-    }
-
-    async validarCodigoRecuperacao(hashCodigoRecuperacao) {
-
-        const resultado = await sql`
-
-        UPDATE codigos_recuperacao
-        SET validado = TRUE
-        WHERE codigo_hash = ${hashCodigoRecuperacao}
-        AND validado = FALSE
-        AND expiracao > NOW()
-        AND utilizado = FALSE
-        RETURNING id, usuario_id, validado;
-
-    `;
-
-        return resultado[0] || null;
-
-    }
-
-    
 
 }

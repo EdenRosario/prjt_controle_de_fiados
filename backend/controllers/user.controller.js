@@ -859,11 +859,11 @@ export const autorizarTrocarSenha = async (req, res) => {
                 message: "codigo ou email não recebidos"
             })
         }
-
+        console.log(email)
         const hashCodigoRecuperacao = gerarHashCodigo(codigoRecuperacao);
 
         const codigoBanco = await codigoRecuperacaoRepository.buscarCodigoNaoExipiradoNaoValidado(email)
-
+        console.log(codigoBanco)
         if (!codigoBanco) {
             return res.status(404).json({
                 message: "Código de recuperação não encontrado ou indisponível"
@@ -883,7 +883,7 @@ export const autorizarTrocarSenha = async (req, res) => {
             const tentativas = resultado.tentativas;
 
             if (tentativas >= LIMIT_TENTATIVAS) {
-
+                //corrigir
                 const codigoBloqueado = await codigoRecuperacaoRepository.bloquearCodigoRecuperacao(email);
 
                 if (!codigoBloqueado) {
@@ -902,7 +902,7 @@ export const autorizarTrocarSenha = async (req, res) => {
                 tentativasRestantes: LIMIT_TENTATIVAS - tentativas
             })
         }
-
+        //corrigir
         const codigoRecuperacaoValidado = await codigoRecuperacaoRepository.validarCodigoRecuperacao(hashCodigoRecuperacao)
 
         if (!codigoRecuperacaoValidado || codigoRecuperacaoValidado.validado !== true) {

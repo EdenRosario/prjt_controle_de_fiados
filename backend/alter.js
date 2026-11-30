@@ -1,10 +1,11 @@
 import sql from "./conect.js";
 
-await sql`
-ALTER TABLE itens_compra
-ADD COLUMN data_item_compra TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+const retorno = await sql`
+SELECT id, usuario_id, validado, utilizado, expiracao
+FROM codigos_recuperacao
+WHERE usuario_id = 34;
 `;
 
-console.log("alterações feitas com sucesso!");
+console.log("alterações feitas com sucesso!", retorno);
 
 await sql.end();
