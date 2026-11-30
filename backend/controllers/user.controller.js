@@ -917,20 +917,21 @@ export const autorizarTrocarSenha = async (req, res) => {
             usuarioId,
             finalidade
         )
-
+        console.log("[USUARIO] id do usario", usuarioId)
         if (!tokenPendente) {
 
             const resultado = await criarSalvarToken(
                 usuarioId,
                 finalidade
             );
-
-            if (!resultado?.token) {
+            console.log("[RESULTADO] resultado geral da criação", resultado)
+            console.log("[TOKEN] Token vindo da criação", resultado.token)
+            if (!resultado) {
                 return res.status(500).json({
                     message: "Falha ao gerar token"
                 });
             };
-
+            
             tokenParaEnviar = resultado.token;
 
         } else {
