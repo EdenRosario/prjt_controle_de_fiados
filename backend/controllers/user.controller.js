@@ -902,7 +902,7 @@ export const autorizarTrocarSenha = async (req, res) => {
                 tentativasRestantes: LIMIT_TENTATIVAS - tentativas
             })
         }
-    
+
         const codigoRecuperacaoValidado = await codigoRecuperacaoRepository.validarCodigoRecuperacao(hashCodigoRecuperacao)
         console.log("[CODIGO VALIDADO PRIMEIRO]", codigoRecuperacaoValidado)
 
@@ -914,18 +914,28 @@ export const autorizarTrocarSenha = async (req, res) => {
         console.log("[CODIGO VALIDADO] ", codigoRecuperacaoValidado)
         const usuarioId = codigoRecuperacaoValidado.usuario_id;
 
-        const tokenPendente = await reaproveitarToken(
-            usuarioId,
+        const tokenPendente = await codigoRecuperacaoRepository.buscarTokenPendenteRecuperarSenha({
+            userId :usuarioId,
             finalidade
-        )
+        });
+
+        console.log("TOKEN RECUPERAR SENHA PENDENTE", tokenPendente)
+        console.log("ID DO TOKEN", tokenPendente.id)
+
         console.log("[USUARIO] id do usario", usuarioId)
         if (!tokenPendente) {
 
-            const resultado = await criarSalvarToken(
+            const token = gerarToken();
+
+            const tokenHash = gerarHashToken(token);
+
+            const resultado = await codigoRecuperacaoRepository.criarTokenRecuperacaoSenha({
                 usuarioId,
+                tokenHash,
                 finalidade
-            );
+            });
             console.log("[RESULTADO] resultado geral da criação", resultado)
+
             console.log("[TOKEN] Token vindo da criação", resultado.token)
             if (!resultado) {
                 return res.status(500).json({
@@ -933,15 +943,15 @@ export const autorizarTrocarSenha = async (req, res) => {
                 });
             };
 
-            tokenParaEnviar = resultado.token;
+            tokenParaEnviar = token;
 
         } else {
 
             let novoToken = gerarToken();
             let tokenHash = gerarHashToken(novoToken)
             console.log("[TOKEN] ID do Token que esta pendente", tokenPendente.id)
-            
-            const resultado = await atualizarToken({
+
+            const resultado = await codigoRecuperacaoRepository.atualizarTokenRecuperacaoSenha({
                 tokenNovoHash: tokenHash,
                 tokenPendenteId: tokenPendente.id,
                 finalidade

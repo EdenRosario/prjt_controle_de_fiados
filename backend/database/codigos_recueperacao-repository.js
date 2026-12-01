@@ -150,4 +150,111 @@ export class codigosRecuperacao {
 
     }
 
+    //criacao de tokens para recuperar senha
+
+    async criarTokenRecuperacaoSenha({ usuarioId, tokenHash, finalidade }) {
+
+        if (!usuarioId || !tokenHash || !finalidade) {
+            throw new Error("Parametros não informados");
+        }
+
+        const token = await sql.begin(async (tx) => {
+
+            const [novoToken] = await tx`
+            INSERT INTO tokens_recuperacao (
+                usuario_id,
+                token_hash,
+                finalidade,
+                expiracao
+            )
+            VALUES (
+                ${usuarioId},
+                ${tokenHash},
+                ${finalidade},
+                NOW() + INTERVAL '15 minutes'
+            )
+            RETURNING
+                id,
+                usuario_id,
+                finalidade,
+                expiracao,
+                utilizado,
+                criado_em;
+        `;
+
+            if (finalidade === "recuperar_senha") {
+
+                const [codigoAtualizado] = await tx`
+                UPDATE codigos_recuperacao
+                SET token_id = ${novoToken.id}
+                WHERE usuario_id = ${usuarioId}
+                  AND validado = TRUE
+                  AND utilizado = FALSE
+                  AND expiracao > NOW()
+                RETURNING id;
+            `;
+
+                if (!codigoAtualizado) {
+                    throw new Error("Não foi possível vincular o token ao código de recuperação");
+                }
+            }
+
+            return novoToken;
+        });
+
+        return token;
+    }
+
+    async atualizarTokenRecuperacaoSenha({ tokenNovoHash, tokenPendenteId, finalidade }) {
+
+        if (!tokenNovoHash || !tokenPendenteId || !finalidade) {
+            throw new Error("Parametros não informados")
+        }
+
+        const [token] = await sql`
+                
+                    UPDATE tokens_recuperacao
+                    SET token_hash = ${tokenNovoHash},
+                    expiracao = NOW() + INTERVAL '15 minutes',
+                    criado_em = NOW()
+                    WHERE id = ${tokenPendenteId}
+                       AND finalidade = ${finalidade}
+                  AND utilizado = FALSE
+        
+                RETURNING
+                    id,
+                    usuario_id,
+                    finalidade,
+                    expiracao,
+                    utilizado,
+                    criado_em;
+                
+                `;
+        return token;
+
+    }
+
+    async buscarTokenPendenteRecuperarSenha({ userId, finalidade }) {
+
+        if (!userId || !finalidade) {
+            throw new Error("Parametros não informados");
+        }
+
+        const [token] = await sql`
+        SELECT t.*
+        FROM tokens_recuperacao t
+        INNER JOIN codigos_recuperacao cr
+            ON cr.token_id = t.id
+        WHERE t.usuario_id = ${userId}
+          AND t.finalidade = ${finalidade}
+          AND t.utilizado = FALSE
+          AND cr.validado = TRUE
+          AND cr.utilizado = FALSE
+          AND cr.expiracao > NOW()
+        LIMIT 1;
+    `;
+
+        return token;
+    }
+
 }   
