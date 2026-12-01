@@ -978,8 +978,10 @@ export const autorizarTrocarSenha = async (req, res) => {
 export const redefinirSenha = async (req, res) => {
 
     try {
-        const finalidade = "recuperar_senha"
-        const { token, novaSenha } = req.body
+        const finalidade = "recuperar_senha";
+        const token = req.headers.authorization?.replace("Bearer", "").tirm();
+
+        const {novaSenha} = req.body;
 
         if (!token) {
             return res.status(400).json({
