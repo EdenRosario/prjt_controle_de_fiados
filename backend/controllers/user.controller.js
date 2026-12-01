@@ -108,7 +108,7 @@ const gerarHashToken = (token) => {
         .digest('hex');
 };
 
-const atualizarToken = async ({token, tokenNovoHash, tokenPendenteId, finalidade}) => {
+const atualizarToken = async ({ token, tokenNovoHash, tokenPendenteId, finalidade }) => {
 
 
     if (!token || !tokenNovoHash || !tokenPendenteId || !finalidade) {
@@ -916,7 +916,7 @@ export const autorizarTrocarSenha = async (req, res) => {
         const usuarioId = codigoRecuperacaoValidado.usuario_id;
 
         const tokenPendente = await codigoRecuperacaoRepository.buscarTokenPendenteRecuperarSenha({
-            userId :usuarioId,
+            userId: usuarioId,
             finalidade
         });
 
@@ -973,4 +973,45 @@ export const autorizarTrocarSenha = async (req, res) => {
             message: "Erro interno no servidor"
         })
     }
+}
+
+export const redefinirSenha = async (req, res) => {
+
+    try {
+        const finalidade = "recuperar_senha"
+        const { token, novaSenha } = req.body
+
+        if (!token) {
+            return res.status(400).json({
+                message: "token não recebido"
+            })
+        }
+        if (!novaSenha) {
+            return res.status(400).json({
+                message: "nova senha não recebida"
+            })
+        }
+
+        const tokenHash = gerarHashToken(token);
+
+        const senhaHash = await bcrypt.hash(novaSenha, 10)
+
+        await codigoRecuperacaoRepository.redefinirSenhaConsumirTokenCodigo(
+            tokenHash,
+            senhaHash,
+            finalidade
+        );
+
+        return res.status(200).json({
+            message : "senha alterada com sucesso"
+        })
+
+    } catch (error) {
+        console.error("[ERRO AO REDEFINIR SENHA]", error)
+        
+        return res.status(error.statusCode || 500).json({
+            message: error.message || "Erro interno no servidor"
+        })
+    }
+
 }

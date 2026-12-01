@@ -1,3 +1,4 @@
+import { error } from "node:console";
 import sql from "../conect.js";
 
 export class codigosRecuperacao {
@@ -257,4 +258,97 @@ export class codigosRecuperacao {
         return token;
     }
 
+   async redefinirSenhaConsumirTokenCodigo(tokenHash, senhaHash, finalidade) {
+
+    if (!tokenHash || !senhaHash || !finalidade) {
+        throw new Error("Parametros não informados");
+    }
+
+    const resultado = await sql.begin(async (tx) => {
+
+        
+        const [dados] = await tx`
+            SELECT
+                t.id AS token_id,
+                cr.id AS codigo_id,
+                u.id AS usuario_id
+            FROM tokens_recuperacao t
+            INNER JOIN codigos_recuperacao cr
+                ON cr.token_id = t.id
+               AND cr.usuario_id = t.usuario_id
+            INNER JOIN usuarios u
+                ON u.id = cr.usuario_id
+            WHERE t.token_hash = ${tokenHash}
+              AND t.finalidade = ${finalidade}
+              AND t.utilizado = FALSE
+              AND t.expiracao > NOW()
+              AND cr.validado = TRUE
+              AND cr.utilizado = FALSE
+              AND cr.expiracao > NOW()
+            FOR UPDATE OF t, cr, u;
+        `;
+
+        if (!dados) {
+            const erro = new Error("Token ou código de recuperação inválido, expirado ou já utilizado.");
+            
+            erro.statusCode = 400;
+            throw erro;
+        }
+
+      
+        const [usuarioAtualizado] = await tx`
+            UPDATE usuarios
+            SET senha_hash = ${senhaHash},
+                atualizado_em = NOW()
+            WHERE id = ${dados.usuario_id}
+            RETURNING id;
+        `;
+
+        if (!usuarioAtualizado) {
+            const erro = new Error("Não foi possível atualizar a senha.");
+
+            erro.statusCode = 500;
+            throw erro;
+        }
+
+       
+        const [tokenConsumido] = await tx`
+            UPDATE tokens_recuperacao
+            SET utilizado = TRUE
+            WHERE id = ${dados.token_id}
+              AND utilizado = FALSE
+            RETURNING id;
+        `;
+
+        if (!tokenConsumido) {
+            const erro = new Error("Não foi possível consumir o token.");
+            
+            erro.statusCode = 500;
+            throw erro;
+        }
+
+       
+        const [codigoConsumido] = await tx`
+            UPDATE codigos_recuperacao
+            SET utilizado = TRUE
+            WHERE id = ${dados.codigo_id}
+              AND utilizado = FALSE
+            RETURNING id;
+        `;
+
+        if (!codigoConsumido) {
+            const erro = new Error("Não foi possível consumir o código.");
+
+            erro.statusCode = 500;
+            throw erro;
+
+        }
+
+        return {
+            usuarioId: dados.usuario_id
+        };
+    });
+
+    return resultado;
+}   
 }   

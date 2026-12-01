@@ -84,7 +84,7 @@ POST  http://localhost:3000/auth/recuperar-usuario/confirmar
 Content-Type: application/json
 
 {
-        "token": "ca94798119de1101bcde6a3958d101cf295ac82876c9cff1fe7cded7657ea982"
+        "token": "f5d4ae59e2171e430bd56f9550239a70ae1f818182fd66b861483718ba32d937"
 }
 
 ###
@@ -100,7 +100,6 @@ POST  http://localhost:3000/auth/recuperacao-senha/autorizar
 Content-Type: application/json
 
 {
-        "codigoRecuperacao": "141039",
+        "codigoRecuperacao": "020371",
         "email": "teste22@gmail.com" 
 }
-
