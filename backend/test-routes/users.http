@@ -100,7 +100,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/autorizar
 Content-Type: application/json
 
 {
-        "codigoRecuperacao": "833666",
+        "codigoRecuperacao": "702863",
         "email": "teste22@gmail.com" 
 }
 

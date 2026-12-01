@@ -905,6 +905,7 @@ export const autorizarTrocarSenha = async (req, res) => {
     
         const codigoRecuperacaoValidado = await codigoRecuperacaoRepository.validarCodigoRecuperacao(hashCodigoRecuperacao)
         console.log("[CODIGO VALIDADO PRIMEIRO]", codigoRecuperacaoValidado)
+
         if (!codigoRecuperacaoValidado) {
             return res.status(404).json({
                 message: "Não foi possivel validar o codigo"
@@ -938,7 +939,8 @@ export const autorizarTrocarSenha = async (req, res) => {
 
             let novoToken = gerarToken();
             let tokenHash = gerarHashToken(novoToken)
-
+            console.log("[TOKEN] ID do Token que esta pendente", tokenPendente.id)
+            
             const resultado = await atualizarToken({
                 tokenNovoHash: tokenHash,
                 tokenPendenteId: tokenPendente.id,
