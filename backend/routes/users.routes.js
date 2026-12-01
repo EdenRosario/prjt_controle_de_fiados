@@ -19,6 +19,8 @@ router.post('/recuperacao-senha/codigo', userController.solicitarCodigoRecuperac
 
 router.post('/recuperacao-senha/autorizar', userController.autorizarTrocarSenha)    
 
+router.post('/recuperacao-senha/redefinir', userController.redefinirSenha)
+
 router.get('/', userController.listarTodosUsuarios)
 
 router.put('/:id', userController.update)
