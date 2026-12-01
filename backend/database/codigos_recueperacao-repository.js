@@ -253,7 +253,7 @@ export class codigosRecuperacao {
           AND cr.expiracao > NOW()
         LIMIT 1;
     `;
-
+        console.log("[TOKEN] token vindo do repository",token)
         return token;
     }
 

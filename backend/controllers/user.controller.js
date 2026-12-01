@@ -108,7 +108,7 @@ const gerarHashToken = (token) => {
         .digest('hex');
 };
 
-const atualizarToken = async (token, tokenNovoHash, tokenPendenteId, finalidade) => {
+const atualizarToken = async ({token, tokenNovoHash, tokenPendenteId, finalidade}) => {
 
 
     if (!token || !tokenNovoHash || !tokenPendenteId || !finalidade) {
@@ -659,7 +659,7 @@ export const recuperarUsuario = async (req, res) => {
             tokenHash = gerarHashToken(novoToken);
 
             const resultado = await atualizarToken({
-
+                token: novoToken,
                 tokenNovoHash: tokenHash,
                 tokenPendenteId: tokenPendente.id,
                 finalidade
@@ -695,7 +695,8 @@ export const recuperarUsuario = async (req, res) => {
         );
 
         return res.status(200).json({
-            message: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação."
+            message: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.",
+            tokenParaEnviar
         });
 
     } catch (error) {
@@ -768,7 +769,7 @@ export const confirmarRecuperarUsuario = async (req, res) => {
         })
     }
 }
-//funcionando
+
 export const solicitarCodigoRecuperacaoSenha = async (req, res) => {
 
     try {
@@ -919,10 +920,6 @@ export const autorizarTrocarSenha = async (req, res) => {
             finalidade
         });
 
-        console.log("TOKEN RECUPERAR SENHA PENDENTE", tokenPendente)
-        console.log("ID DO TOKEN", tokenPendente.id)
-
-        console.log("[USUARIO] id do usario", usuarioId)
         if (!tokenPendente) {
 
             const token = gerarToken();
@@ -936,7 +933,6 @@ export const autorizarTrocarSenha = async (req, res) => {
             });
             console.log("[RESULTADO] resultado geral da criação", resultado)
 
-            console.log("[TOKEN] Token vindo da criação", resultado.token)
             if (!resultado) {
                 return res.status(500).json({
                     message: "Falha ao gerar token"
