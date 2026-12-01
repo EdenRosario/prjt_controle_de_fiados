@@ -979,7 +979,7 @@ export const redefinirSenha = async (req, res) => {
 
     try {
         const finalidade = "recuperar_senha";
-        const token = req.headers.authorization?.replace("Bearer", "").tirm();
+        const token = req.headers.authorization?.replace("Bearer", "").trim();
 
         const {novaSenha} = req.body;
 
