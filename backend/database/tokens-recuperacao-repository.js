@@ -3,8 +3,11 @@ import sql from "../conect.js";
 export class tokensRopository {
 
     //finalidade
+
     //recuperar_usuario
+
     //recuperar_senha
+    
     //editar_dados
 
     async criarNovoToken({ usuarioId, tokenHash, finalidade }) {

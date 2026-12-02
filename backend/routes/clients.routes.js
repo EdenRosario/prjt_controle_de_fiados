@@ -177,10 +177,7 @@ router.get("/todos", clientController.listarTodosClientes);
  *       500:
  *         description: Erro interno no servidor.
  */
-router.get(
-    "/total",
-    clientController.listarTodosClientesTodasComprasTodosPagamentos
-);
+router.get("/total",clientController.listarTodosClientesTodasComprasTodosPagamentos);
 
 /**
  * @openapi
