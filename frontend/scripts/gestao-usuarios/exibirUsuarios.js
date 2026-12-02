@@ -937,7 +937,7 @@ const obterUsuariosFiltrados = () => {
     );
 };
 
-const criarBotaoAcaoUsuario = (rotulo, acao, icone, usuario, classe = "") => {
+const criarBotaoAcao = (rotulo, acao, icone, usuario, classe = "") => {
     const botao = document.createElement("button");
     const elementoIcone = document.createElement("i");
 
