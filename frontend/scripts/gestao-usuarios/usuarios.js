@@ -1,6 +1,6 @@
 import { API_URL } from "../../config.js"
 
-
+//funciona
 export const criarUsuario = async (name, date, user, senha, email) => {
 
     try {
@@ -40,7 +40,7 @@ export const criarUsuario = async (name, date, user, senha, email) => {
     }
 
 }
-
+//funciona
 export const recuperarUsuario = async (email) => {
 
     try {
@@ -74,28 +74,21 @@ export const recuperarUsuario = async (email) => {
     }
 }
 
-export const recuperarSenha = async (newSenha, idUser) => {
+export const solicitarCodigoRecuperarSenha = async (email) => {
 
     try {
 
-        if (!newSenha) {
+        if (!email) {
 
-            throw new Error("Preencha o campo senha")
-
+            throw new Error("Preencha o campo com o seu email")
         }
 
-        if (!idUser) {
+        const response = await fetch(`${API_URL}/auth/recuperacao-senha/codigo`, {
 
-            throw new Error("Id do usuario não informado")
-
-        }
-
-        const response = await fetch(`${API_URL}/auth/${idUser}`, {
-
-            method: "PUT",
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                newSenha,
+                parametro : email
             })
 
         });
@@ -105,12 +98,12 @@ export const recuperarSenha = async (newSenha, idUser) => {
         if (!response.ok) {
 
             throw new Error(
-                data.msg || data.error || "Erro ao redefinir senha do usuario."
+                data.message || data.error || "Erro ao solicitar codigo de recuperação."
             )
         }
 
     } catch (error) {
-        console.error("Erro ao tentar redefinir senha", error);
+        console.error("Não foi possivel prosseguir com a solicitação de recuperação de senha", error);
         throw error;
     }
 

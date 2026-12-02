@@ -53,12 +53,7 @@ Content-Type: application/json
 }
 
 ###
-PUT http://localhost:3000/auth/1
-Content-Type: application/json
 
-{
-        "novaSenha": "********#"
-}
 
 ###
 PUT http://localhost:3000/auth/atualizar/1
@@ -92,7 +87,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/codigo
 Content-Type: application/json
 
 {
-        "parametro": "teste22@gmail.com"
+        "parametro": "kharllos.com.br3@gmail.com"
 }
 
 ###

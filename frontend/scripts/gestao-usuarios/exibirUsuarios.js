@@ -1,4 +1,12 @@
-import { criarUsuario, autentincarDados, mudarSenha, atualizarInformacoes, listarUsuarios, recuperarUsuario } from "./usuarios.js";
+import {
+    criarUsuario,
+    autentincarDados,
+    mudarSenha,
+    atualizarInformacoes,
+    listarUsuarios,
+    recuperarUsuario,
+    solicitarCodigoRecuperarSenha
+} from "./usuarios.js";
 
 
 let userIdModalAttInformacoes = null
@@ -329,14 +337,28 @@ if (modalRecuperarAcesso) {
 
         try {
             const usuarioOuEmail = usuarioRecuperarSenha.value.trim();
-            await solicitarCodigoRecuperacaoSenha(usuarioOuEmail);
+
+            if (!usuarioOuEmail) { throw new Error("Informe seu usuário ou e-mail."); };
+
+            const response = await solicitarCodigoRecuperarSenha(usuarioOuEmail)
+
+
             identificadorRecuperacaoSenha = usuarioOuEmail;
+
             window.fecharModal?.("modal-recuperar-acesso");
+
             focoRetornoRecuperacaoSenha = document.activeElement;
+
             modalRecuperarSenha?.classList.add("show");
+
             preecherModalCheckEmail("msgRecuperarSenha");
+
+            window.showToast("Codigo de recuperação enviado para seu email", "success")
+
         } catch (error) {
+            console.error(error)
             exibirMensagemRecuperacao(mensagemRecuperarSenha, error.message);
+            return window.showToast(error.message, "error");
         }
     });
 
@@ -427,12 +449,6 @@ const limparModalRecuperarSenha = () => {
         icone.classList.remove("fa-eye-slash");
         icone.classList.add("fa-eye");
     });
-};
-
-const solicitarCodigoRecuperacaoSenha = async (usuarioOuEmail) => {
-    //ponto de integração com API
-    if (!usuarioOuEmail) throw new Error("Informe seu usuário ou e-mail.");
-    throw new Error("O servidor ainda não envia códigos de recuperação. Nenhum código foi solicitado.");
 };
 
 const validarCodigoEAtualizarSenha = async (codigo, novaSenha) => {
@@ -584,10 +600,15 @@ if (modalRecuperarSenha) {
 
     botaoReenviarCodigo?.addEventListener("click", async () => {
         try {
-            await solicitarCodigoRecuperacaoSenha(identificadorRecuperacaoSenha);
+
+            await solicitarCodigoRecuperarSenha(identificadorRecuperacaoSenha);
             iniciarContadorExpiracao();
+            window.showToast("Codigo reenviado para o seu Email", "success")
+
         } catch (error) {
+            console.error(error)
             notificarErroRecuperacaoSenha(error.message);
+            window.showToast(error.message, "error")
         }
     });
 
