@@ -913,10 +913,14 @@ export const autorizarTrocarSenha = async (req, res) => {
             })
         }
         console.log("[CODIGO VALIDADO] ", codigoRecuperacaoValidado)
-        const usuarioId = codigoRecuperacaoValidado.usuario_id;
+
+        const usuarioid = codigoRecuperacaoValidado.usuario_id;
+        const codigoId = codigoRecuperacaoValidado.id;
+
+        console.log(codigoId)
 
         const tokenPendente = await codigoRecuperacaoRepository.buscarTokenPendenteRecuperarSenha({
-            userId: usuarioId,
+            userId : usuarioid,
             finalidade
         });
 
@@ -926,11 +930,14 @@ export const autorizarTrocarSenha = async (req, res) => {
 
             const tokenHash = gerarHashToken(token);
 
-            const resultado = await codigoRecuperacaoRepository.criarTokenRecuperacaoSenha({
-                usuarioId,
+            const idUser = usuarioid
+
+            const resultado = await codigoRecuperacaoRepository.criarTokenRecuperacaoSenha(
+                idUser,
                 tokenHash,
                 finalidade
-            });
+            );
+            
             console.log("[RESULTADO] resultado geral da criação", resultado)
 
             if (!resultado) {
@@ -950,7 +957,8 @@ export const autorizarTrocarSenha = async (req, res) => {
             const resultado = await codigoRecuperacaoRepository.atualizarTokenRecuperacaoSenha({
                 tokenNovoHash: tokenHash,
                 tokenPendenteId: tokenPendente.id,
-                finalidade
+                finalidade,
+                codigoId
             });
 
             if (!resultado) {
@@ -969,10 +977,10 @@ export const autorizarTrocarSenha = async (req, res) => {
 
     } catch (error) {
         console.error("[RECUPERAR SENHA] Erro completo: ", error)
-        return res.status(500).json({
-            message: "Erro interno no servidor"
-        })
-    }
+        return res.status(error.statusCode || 500).json({
+            message: error.message || "Erro interno no servidor"
+        });
+    };
 }
 
 export const redefinirSenha = async (req, res) => {

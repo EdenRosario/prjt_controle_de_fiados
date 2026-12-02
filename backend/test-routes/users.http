@@ -100,7 +100,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/autorizar
 Content-Type: application/json
 
 {
-        "codigoRecuperacao": "757866",
+        "codigoRecuperacao": "163785",
         "email": "teste22@gmail.com" 
 }
 
@@ -113,5 +113,5 @@ Content-Type: application/json
 }
 {
     "message": "O token de autorização para a troca de senha foi gerado com sucesso e será enviado",
-    "tokenRecuperacao": "7154d45f054bb79bed34ae25449861b2e2fd1fdce9d1418b911ef6b6fd97aa18"
+    "tokenRecuperacao": "f3c59bab343c323d78444b5205c19919ea3083872779ce564573029034ae9d72"
 }

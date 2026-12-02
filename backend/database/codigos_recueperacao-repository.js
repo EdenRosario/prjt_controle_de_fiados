@@ -126,7 +126,7 @@ export class codigosRecuperacao {
         AND validado = FALSE
         AND expiracao > NOW()
         AND utilizado = FALSE
-        RETURNING usuario_id;
+        RETURNING id, usuario_id;
     `;
 
         return resultado[0] || null;
@@ -153,7 +153,7 @@ export class codigosRecuperacao {
 
     //criacao de tokens para recuperar senha
 
-    async criarTokenRecuperacaoSenha({ usuarioId, tokenHash, finalidade }) {
+    async criarTokenRecuperacaoSenha( usuarioId, tokenHash, finalidade ) {
 
         if (!usuarioId || !tokenHash || !finalidade) {
             throw new Error("Parametros não informados");
@@ -206,57 +206,110 @@ export class codigosRecuperacao {
         return token;
     }
 
-    async atualizarTokenRecuperacaoSenha({ tokenNovoHash, tokenPendenteId, finalidade }) {
+async atualizarTokenRecuperacaoSenha({
+    tokenNovoHash,
+    tokenPendenteId,
+    finalidade,
+    codigoId
+}) {
 
-        if (!tokenNovoHash || !tokenPendenteId || !finalidade) {
-            throw new Error("Parametros não informados")
-        }
-
-        const [token] = await sql`
-                
-                    UPDATE tokens_recuperacao
-                    SET token_hash = ${tokenNovoHash},
-                    expiracao = NOW() + INTERVAL '15 minutes',
-                    criado_em = NOW()
-                    WHERE id = ${tokenPendenteId}
-                       AND finalidade = ${finalidade}
-                  AND utilizado = FALSE
-        
-                RETURNING
-                    id,
-                    usuario_id,
-                    finalidade,
-                    expiracao,
-                    utilizado,
-                    criado_em;
-                
-                `;
-        return token;
-
+    if (!tokenNovoHash || !tokenPendenteId || !finalidade || !codigoId) {
+        throw new Error("Parametros não informados");
     }
 
-    async buscarTokenPendenteRecuperarSenha({ userId, finalidade }) {
+    const resultado = await sql.begin(async (tx) => {
 
-        if (!userId || !finalidade) {
-            throw new Error("Parametros não informados");
+        const [token] = await tx`
+            UPDATE tokens_recuperacao
+            SET token_hash = ${tokenNovoHash},
+                expiracao = NOW() + INTERVAL '15 minutes',
+                criado_em = NOW()
+            WHERE id = ${tokenPendenteId}
+              AND finalidade = ${finalidade}
+              AND utilizado = FALSE
+              AND expiracao > NOW()
+            RETURNING
+                id,
+                usuario_id,
+                finalidade,
+                expiracao,
+                utilizado,
+                criado_em;
+        `;
+
+        if (!token) {
+            const erro = new Error("Token pendente não encontrado ou expirado.");
+            erro.statusCode = 400;
+            throw erro;
         }
 
-        const [token] = await sql`
+        const [codigoVinculado] = await tx`
+            SELECT id
+            FROM codigos_recuperacao
+            WHERE token_id = ${token.id}
+            FOR UPDATE;
+        `;
+
+       
+        if (codigoVinculado && codigoVinculado.id !== codigoId) {
+            const erro = new Error("Token já está associado a outro código de recuperação.");
+            erro.statusCode = 409;
+            throw erro;
+        }
+
+       
+        const [codigo] = await tx`
+            UPDATE codigos_recuperacao
+            SET token_id = ${token.id}
+            WHERE id = ${codigoId}
+              AND usuario_id = ${token.usuario_id}
+              AND validado = TRUE
+              AND utilizado = FALSE
+              AND expiracao > NOW()
+              AND (token_id IS NULL OR token_id = ${token.id})
+            RETURNING id;
+        `;
+
+        if (!codigo) {
+            const erro = new Error("Código inválido ou incompatível com o token.");
+            erro.statusCode = 400;
+            throw erro;
+        }
+
+        return token;
+    });
+
+    return resultado;
+}
+
+async buscarTokenPendenteRecuperarSenha({ userId, finalidade}) {
+
+    if (!userId || !finalidade) {
+        throw new Error("Parametros não informados");
+    }
+
+    const [token] = await sql`
         SELECT t.*
         FROM tokens_recuperacao t
-        INNER JOIN codigos_recuperacao cr
+        LEFT JOIN codigos_recuperacao cr
             ON cr.token_id = t.id
         WHERE t.usuario_id = ${userId}
           AND t.finalidade = ${finalidade}
           AND t.utilizado = FALSE
-          AND cr.validado = TRUE
-          AND cr.utilizado = FALSE
-          AND cr.expiracao > NOW()
+          AND t.expiracao > NOW()
+          AND (
+              cr.id IS NULL
+              OR (
+                  cr.validado = TRUE
+                  AND cr.utilizado = FALSE
+                  AND cr.expiracao > NOW()
+              )
+          )
         LIMIT 1;
     `;
-        console.log("[TOKEN] token vindo do repository",token)
-        return token;
-    }
+
+    return token || null;
+}
 
    async redefinirSenhaConsumirTokenCodigo(tokenHash, senhaHash, finalidade) {
 
