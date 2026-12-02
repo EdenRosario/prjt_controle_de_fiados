@@ -169,7 +169,7 @@ export class DatabasePostgres {
         };
 
         const [usuario] = await sql`
-        SELECT *
+        SELECT  id, nome, usuario, email
         FROM usuarios
         WHERE usuario = ${parametro}
         OR email = ${parametro}

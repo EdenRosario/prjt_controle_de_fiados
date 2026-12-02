@@ -49,7 +49,7 @@ const montarEmailRecuperarUsuario = async (nome, linkVerificacao) => {
     return html;
 };
 
-const montarEmailRecuperarSenha = async (nome, linkVerificacao) => {
+const montarEmailRecuperarSenha = async (nome, codigoRecuperacao) => {
 
     const caminhoArquivo = path.join(
         process.cwd(),
@@ -62,7 +62,7 @@ const montarEmailRecuperarSenha = async (nome, linkVerificacao) => {
 
     html = html
         .replaceAll("{{nome}}", escaparHtml(nome))
-        .replaceAll("{{linkVerificacao}}", escaparHtml(linkVerificacao));
+        .replaceAll("{{codigoRecuperacao}}", escaparHtml(codigoRecuperacao));
 
     return html;
 };
@@ -831,9 +831,16 @@ export const solicitarCodigoRecuperacaoSenha = async (req, res) => {
             codigoRecuperacaoParaEnviar = codigoRecuperacao;
         }
 
+        const html = await montarEmailRecuperarSenha(usuario.nome, codigoRecuperacaoParaEnviar)
+
+        await enviarEmail(
+            usuario.email,
+            "Recuperação de senha | CFgestão",
+            html
+        )
+
         return res.status(200).json({
-            message: "Se os dados corresponderem a uma conta, enviaremos um código de recuperação para o e-mail cadastrado.",
-            codigo: codigoRecuperacaoParaEnviar
+            message: "Se os dados corresponderem a uma conta, enviaremos um código de recuperação para o e-mail cadastrado."
         });
 
     } catch (error) {
@@ -957,7 +964,7 @@ export const autorizarTrocarSenha = async (req, res) => {
             const resultado = await codigoRecuperacaoRepository.atualizarTokenRecuperacaoSenha({
                 tokenNovoHash: tokenHash,
                 tokenPendenteId: tokenPendente.id,
-                finalidade,
+                finalidade, 
                 codigoId
             });
 
