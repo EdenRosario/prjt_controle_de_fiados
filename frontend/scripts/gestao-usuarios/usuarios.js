@@ -102,8 +102,45 @@ export const solicitarCodigoRecuperarSenha = async (email) => {
             )
         }
 
+        return data;
+
     } catch (error) {
         console.error("Não foi possivel prosseguir com a solicitação de recuperação de senha", error);
+        throw error;
+    }
+
+}
+
+export const validarCodigoRecuperarSenha = async (codigoRecuperacao, email)=>{
+
+    try{
+
+        if(!codigoRecuperacao || !email){
+            throw Error("Informe o código de recuperação e seu e-mail ou usuário.")
+        }
+        
+        const response = await fetch(`${API_URL}/auth/recuperacao-senha/autorizar`,{
+            method : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                codigoRecuperacao,
+                email
+            })
+        });
+
+        const data = await response.json();
+        
+         if (!response.ok) {
+
+            throw new Error(
+                data.message || data.error || "Erro ao solicitar codigo de recuperação."
+            )
+        }
+
+        return data;
+
+    }catch(error){
+        console.error("Não foi possivel validar o codigo", error);
         throw error;
     }
 

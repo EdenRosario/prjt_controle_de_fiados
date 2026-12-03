@@ -5,9 +5,10 @@ import {
     atualizarInformacoes,
     listarUsuarios,
     recuperarUsuario,
-    solicitarCodigoRecuperarSenha
+    solicitarCodigoRecuperarSenha,
+    validarCodigoRecuperarSenha
 } from "./usuarios.js";
-
+let emailSolicitanteRecuperarSenha = null;
 
 let userIdModalAttInformacoes = null
 const modalCriarAcesso = document.getElementById("modal-criar-acesso");
@@ -33,15 +34,25 @@ const limparFormularioCriarAcesso = () => {
 
 //MODAL e FUNCOES : essas funcoes para este modal servem para mostrar as instruções tanto para recuperar usuario quanto para recuperar a senha
 
+let tituloModalAtual = null;
+
 const modal = document.getElementById("modal-check-email");
 const botaoFecharModalEmail = document.getElementById("btn-fechar-modal-email");
 const botaoEntendiModalEmail = document.getElementById("btn-entendi-modal-email");
 
 const fecharModalCheckEmail = () => {
+
     modal?.classList.remove("ativo");
+
+    if (tituloModalAtual === "msgRecuperarSenha") {
+        modalRecuperarSenha?.classList.add("show");
+    }
 };
 
-botaoFecharModalEmail?.addEventListener("click", fecharModalCheckEmail);
+botaoFecharModalEmail?.addEventListener("click", () => {
+    fecharModalCheckEmail()
+
+});
 botaoEntendiModalEmail?.addEventListener("click", fecharModalCheckEmail);
 
 modal?.addEventListener("click", (event) => {
@@ -53,8 +64,6 @@ document.addEventListener("keydown", (event) => {
         fecharModalCheckEmail();
     }
 });
-
-
 
 const mensagemModalEmail = {
 
@@ -75,7 +84,7 @@ const preecherModalCheckEmail = (finalidade) => {
 
     const tituloModal = document.getElementById("tituloModal");
     const mensagemModal = document.getElementById("mensagemModal");
-
+    const msgRecuperacao = document.getElementById("msgRecuperecao");
     const configuracao = mensagemModalEmail[finalidade];
 
     if (!configuracao) {
@@ -84,6 +93,15 @@ const preecherModalCheckEmail = (finalidade) => {
 
     tituloModal.textContent = configuracao.titulo;
     mensagemModal.textContent = configuracao.mensagem;
+
+    if (finalidade === "msgRecuperarSenha") {
+
+        msgRecuperacao.textContent = "Copie o código recebido por e-mail. Ao fechar este aviso, você poderá inseri-lo no campo de recuperação.";
+    } else {
+        msgRecuperacao.textContent = "Clique no link de recuperação recebido."
+    }
+
+    tituloModalAtual = finalidade;
 
     modal.classList.add("ativo");
 
@@ -240,8 +258,6 @@ const cadastrarUsuario = async () => {
 
 if (modalCriarAcesso && formCriarAcesso) {
 
-
-
     formCriarAcesso.addEventListener("keydown", (event) => {
         const icone = event.target.closest(".toggle-senha");
         if (!icone || (event.key !== "Enter" && event.key !== " ")) return;
@@ -294,6 +310,7 @@ const limparMensagemRecuperacao = (area) => {
 //area de recuperar usuario
 
 if (modalRecuperarAcesso) {
+
     const botaoRecuperarUsuario = document.getElementById("btn-recuperar-usuario");
     const botaoSolicitarRecuperacaoSenha = document.getElementById("btn-solicitar-recuperacao-senha");
 
@@ -308,11 +325,9 @@ if (modalRecuperarAcesso) {
         }
 
         try {
-            console.log(" valor passado dentro do botao", emailRecuperarUsuario.value)
+            await recuperarUsuario(emailRecuperarUsuario.value)
 
-            const res = await recuperarUsuario(emailRecuperarUsuario.value)
-
-            document.querySelector("#modal-recuperar-acesso").style.display = "none";
+            window.fecharModal?.("modal-recuperar-acesso");
 
             window.showToast("[SUCESSO] verifique seu EMAIL", "success")
 
@@ -338,18 +353,20 @@ if (modalRecuperarAcesso) {
         try {
             const usuarioOuEmail = usuarioRecuperarSenha.value.trim();
 
-            if (!usuarioOuEmail) { throw new Error("Informe seu usuário ou e-mail."); };
+            if (!usuarioOuEmail) {
+                throw new Error("Informe seu usuário ou e-mail.");
+            };
 
-            const response = await solicitarCodigoRecuperarSenha(usuarioOuEmail)
+            const res = await solicitarCodigoRecuperarSenha(usuarioOuEmail)
 
-
+            if(res){
+                emailSolicitanteRecuperarSenha = usuarioOuEmail
+            }
             identificadorRecuperacaoSenha = usuarioOuEmail;
-
-            window.fecharModal?.("modal-recuperar-acesso");
 
             focoRetornoRecuperacaoSenha = document.activeElement;
 
-            modalRecuperarSenha?.classList.add("show");
+            window.fecharModal?.("modal-recuperar-acesso");
 
             preecherModalCheckEmail("msgRecuperarSenha");
 
@@ -386,13 +403,19 @@ if (modalRecuperarAcesso) {
 
 //area de recuperar senha
 const modalRecuperarSenha = document.getElementById("modal-recuperar-senha");
+
 const camposCodigoRecuperacao = modalRecuperarSenha
     ? Array.from(modalRecuperarSenha.querySelectorAll(".codigo-digit"))
     : [];
+
 const mensagemModalRecuperarSenha = document.getElementById("mensagem-modal-recuperar-senha");
+
 const campoNovaSenhaRecuperacao = document.getElementById("NovaSenha");
+
 const campoConfirmarSenhaRecuperacao = document.getElementById("ConfirmarNovaSenha");
+
 const contadorExpiracao = document.getElementById("contador-expiracao");
+
 let intervaloExpiracaoCodigo = null;
 let expiracaoCodigo = 0;
 let focoRetornoRecuperacaoSenha = null;
@@ -423,7 +446,7 @@ const atualizarContadorExpiracao = () => {
 
 const iniciarContadorExpiracao = () => {
     window.clearInterval(intervaloExpiracaoCodigo);
-    expiracaoCodigo = Date.now() + 2 * 60 * 1000;
+    expiracaoCodigo = Date.now() + 15 * 60 * 1000;
     atualizarContadorExpiracao();
     intervaloExpiracaoCodigo = window.setInterval(atualizarContadorExpiracao, 1000);
 };
@@ -451,15 +474,61 @@ const limparModalRecuperarSenha = () => {
     });
 };
 
-const validarCodigoEAtualizarSenha = async (codigo, novaSenha) => {
-    //ponto de integração com API
-    if (!codigo || !novaSenha) {
-        throw new Error("Informe o código de verificação e a nova senha.");
+
+
+const obterCodigoRecuperacao = () => {
+
+    const camposCodigoRecuperacao = modalRecuperarSenha
+        ? Array.from(modalRecuperarSenha.querySelectorAll(".codigo-digit"))
+        : [];
+
+    const todosPreenchidos = camposCodigoRecuperacao.every(campo => campo.value.trim() !== "");
+
+    if (!todosPreenchidos) {
+        return null
     }
 
-    throw new Error(
-        "O servidor ainda não valida códigos de recuperação. A senha não foi alterada."
-    );
+    return camposCodigoRecuperacao.map(campo => campo.value).join("");
+
+}
+const validarCodigo = async () => {
+
+    const camposCodigoRecuperacao = modalRecuperarSenha
+        ? Array.from(modalRecuperarSenha.querySelectorAll(".codigo-digit"))
+        : [];
+
+    camposCodigoRecuperacao.forEach((campo) => {
+        campo.addEventListener("input", async () => {
+
+            const codigo = obterCodigoRecuperacao();
+            if (codigo) {
+                console.log(codigo)
+
+                try{
+                    const data = await validarCodigoRecuperarSenha(
+                        codigo,
+                        emailSolicitanteRecuperarSenha
+                    )
+                    console.log(data);
+                    window.showToast("Codigo validado com sucesso", "success")
+                }catch(error){
+                    console.error(error)
+                    window.showToast(error.message || "Houve uma falha na validação do codigo", "error")
+                }
+
+
+            }
+
+        })
+    })
+
+
+};
+
+if(modalRecuperarSenha){
+    document.addEventListener("DOMContentLoaded", async ()=>{
+       await validarCodigo();
+});  
 };
 
 const senhaAtendeRequisitosRecuperacao = (senha) => (

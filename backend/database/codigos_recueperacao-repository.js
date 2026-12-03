@@ -337,7 +337,6 @@ async buscarTokenPendenteRecuperarSenha({ userId, finalidade}) {
               AND t.expiracao > NOW()
               AND cr.validado = TRUE
               AND cr.utilizado = FALSE
-              AND cr.expiracao > NOW()
             FOR UPDATE OF t, cr, u;
         `;
 
