@@ -227,7 +227,6 @@ async atualizarTokenRecuperacaoSenha({
             WHERE id = ${tokenPendenteId}
               AND finalidade = ${finalidade}
               AND utilizado = FALSE
-              AND expiracao > NOW()
             RETURNING
                 id,
                 usuario_id,
@@ -265,7 +264,6 @@ async atualizarTokenRecuperacaoSenha({
               AND usuario_id = ${token.usuario_id}
               AND validado = TRUE
               AND utilizado = FALSE
-              AND expiracao > NOW()
               AND (token_id IS NULL OR token_id = ${token.id})
             RETURNING id;
         `;
@@ -296,7 +294,6 @@ async buscarTokenPendenteRecuperarSenha({ userId, finalidade}) {
         WHERE t.usuario_id = ${userId}
           AND t.finalidade = ${finalidade}
           AND t.utilizado = FALSE
-          AND t.expiracao > NOW()
           AND (
               cr.id IS NULL
               OR (

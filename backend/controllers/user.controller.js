@@ -956,6 +956,7 @@ export const autorizarTrocarSenha = async (req, res) => {
             tokenParaEnviar = token;
 
         } else {
+            console.log("[TOKEN PENDENTE] token vindo do database", tokenPendente)
 
             let novoToken = gerarToken();
             let tokenHash = gerarHashToken(novoToken)
@@ -973,7 +974,7 @@ export const autorizarTrocarSenha = async (req, res) => {
                     message: "Falha ao atualizar token"
                 });
             };
-
+            console.log("[TOKEN ATUALIZADO] Token que foi atualizado", resultado)
             tokenParaEnviar = novoToken;
         };
 

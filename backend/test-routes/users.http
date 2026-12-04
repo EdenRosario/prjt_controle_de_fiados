@@ -71,7 +71,7 @@ POST  http://localhost:3000/auth/recuperacao-usuario/solicitar
 Content-Type: application/json
 
 {
-        "email": "teste22@gmail.com"
+        "email": "kharllos.com.br3@gmail.com"
 }
 
 ###
@@ -87,7 +87,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/codigo
 Content-Type: application/json
 
 {
-        "parametro": "teste22@gmail.comgmail.com"
+        "parametro": "kharllos.com.br3@gmail.com"
 }
 
 ###
@@ -95,7 +95,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/autorizar
 Content-Type: application/json
 
 {
-        "codigoRecuperacao": "130077",
+        "codigoRecuperacao": "040815",
         "email": "kharllos.com.br3@gmail.com" 
 }
 
