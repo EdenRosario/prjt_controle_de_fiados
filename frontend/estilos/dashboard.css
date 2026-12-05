@@ -45,15 +45,20 @@ ul {
 /* ================= LAYOUT ================= */
 .sidebar {
   width: 260px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
   background-color: var(--bg-sidebar);
   color: var(--text-light);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   transition: var(--transition);
 }
 
 .sidebar-header {
   padding: 24px;
+  flex-shrink: 0;
   font-size: 20px;
   font-weight: 700;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -65,6 +70,8 @@ ul {
 .sidebar-nav {
   padding: 20px 10px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .nav-item {

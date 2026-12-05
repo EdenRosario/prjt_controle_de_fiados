@@ -680,8 +680,8 @@ export const recuperarUsuario = async (req, res) => {
         if (!process.env.FRONTEND_URL) {
             throw new Error("FRONTEND_URL não definida no ambiente do Render");
         }
-
-        const linkVerificacao = `${process.env.FRONTEND_URL}?token=${encodeURIComponent(tokenParaEnviar)}`;
+        
+        const linkVerificacao = `${window.location.origin}?token=${encodeURIComponent(tokenParaEnviar)}`;
 
         const html = await montarEmailRecuperarUsuario(
             usuario.nome,

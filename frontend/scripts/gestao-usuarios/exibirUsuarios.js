@@ -6,10 +6,12 @@ import {
     listarUsuarios,
     recuperarUsuario,
     solicitarCodigoRecuperarSenha,
-    validarCodigoRecuperarSenha
+    validarCodigoRecuperarSenha,
+    redefinirSenha
 } from "./usuarios.js";
-let emailSolicitanteRecuperarSenha = null;
 
+let emailSolicitanteRecuperarSenha = null;
+let tokenRecuperarSenha = null;
 let userIdModalAttInformacoes = null
 const modalCriarAcesso = document.getElementById("modal-criar-acesso");
 const formCriarAcesso = document.getElementById("form-criar-acesso");
@@ -359,7 +361,7 @@ if (modalRecuperarAcesso) {
 
             const res = await solicitarCodigoRecuperarSenha(usuarioOuEmail)
 
-            if(res){
+            if (res) {
                 emailSolicitanteRecuperarSenha = usuarioOuEmail
             }
             identificadorRecuperacaoSenha = usuarioOuEmail;
@@ -421,6 +423,20 @@ let expiracaoCodigo = 0;
 let focoRetornoRecuperacaoSenha = null;
 let identificadorRecuperacaoSenha = "";
 
+
+const desabilitarCamposCodigo = (desabilitar) => {
+    camposCodigoRecuperacao.forEach(campo => {
+        campo.disabled = desabilitar;
+    });
+};
+
+const desabilitarCamposSenha = (desabilitar) => {
+
+    campoNovaSenhaRecuperacao.disabled = desabilitar;
+    campoConfirmarSenhaRecuperacao.disabled = desabilitar;
+
+}
+
 const notificarErroRecuperacaoSenha = (mensagem) => {
     if (typeof window.showToast === "function") {
         window.showToast(mensagem, "error");
@@ -441,14 +457,33 @@ const atualizarContadorExpiracao = () => {
     if (segundosRestantes === 0) {
         window.clearInterval(intervaloExpiracaoCodigo);
         intervaloExpiracaoCodigo = null;
+         window.showToast("O código expirou. Solicite um novo código.", "error");
     }
 };
 
 const iniciarContadorExpiracao = () => {
+
     window.clearInterval(intervaloExpiracaoCodigo);
+
     expiracaoCodigo = Date.now() + 15 * 60 * 1000;
+
     atualizarContadorExpiracao();
+
     intervaloExpiracaoCodigo = window.setInterval(atualizarContadorExpiracao, 1000);
+};
+
+
+const pararContador = () => {
+
+    window.clearInterval(intervaloExpiracaoCodigo);
+
+    intervaloExpiracaoCodigo = null;
+    expiracaoCodigo = 0;
+
+    if (contadorExpiracao) {
+        contadorExpiracao.querySelector("span").textContent = "00:00";
+    }
+
 };
 
 const limparModalRecuperarSenha = () => {
@@ -491,44 +526,41 @@ const obterCodigoRecuperacao = () => {
     return camposCodigoRecuperacao.map(campo => campo.value).join("");
 
 }
-const validarCodigo = async () => {
 
-    const camposCodigoRecuperacao = modalRecuperarSenha
-        ? Array.from(modalRecuperarSenha.querySelectorAll(".codigo-digit"))
-        : [];
+let validandoCodigo = false;
 
-    camposCodigoRecuperacao.forEach((campo) => {
-        campo.addEventListener("input", async () => {
+const enviarCodigoParaBackend = async () => {
+    const codigo = obterCodigoRecuperacao();
 
-            const codigo = obterCodigoRecuperacao();
-            if (codigo) {
-                console.log(codigo)
+    if (!codigo || validandoCodigo) return;
 
-                try{
-                    const data = await validarCodigoRecuperarSenha(
-                        codigo,
-                        emailSolicitanteRecuperarSenha
-                    )
-                    console.log(data);
-                    window.showToast("Codigo validado com sucesso", "success")
-                }catch(error){
-                    console.error(error)
-                    window.showToast(error.message || "Houve uma falha na validação do codigo", "error")
-                }
+    validandoCodigo = true;
 
+    try {
+        const data = await validarCodigoRecuperarSenha(
+            codigo,
+            emailSolicitanteRecuperarSenha
+        );
 
-            }
+        tokenRecuperarSenha = data.tokenRecuperacao;
 
-        })
-    })
+        desabilitarCamposCodigo(true);
+        desabilitarCamposSenha(false);
+        window.showToast("Código validado com sucesso", "success");
+        pararContador();
 
+    } catch (error) {
 
-};
+        console.error(error);
 
-if(modalRecuperarSenha){
-    document.addEventListener("DOMContentLoaded", async ()=>{
-       await validarCodigo();
-});  
+        window.showToast(
+            error.message || "Houve uma falha na validação do código",
+            "error"
+        );
+
+    } finally {
+        validandoCodigo = false;
+    }
 };
 
 const senhaAtendeRequisitosRecuperacao = (senha) => (
@@ -539,8 +571,11 @@ const senhaAtendeRequisitosRecuperacao = (senha) => (
 );
 
 if (modalRecuperarSenha) {
+
     const grupoCodigo = document.getElementById("codigo-inputs");
+
     const botaoRedefinirSenha = document.getElementById("btn-recuperar-senha");
+
     const botaoReenviarCodigo = document.getElementById("btn-reenviar-codigo");
 
     grupoCodigo?.addEventListener("beforeinput", (event) => {
@@ -548,8 +583,11 @@ if (modalRecuperarSenha) {
             event.preventDefault();
         }
     });
+    //enviar codigo para API
+    grupoCodigo?.addEventListener("input", async (event) => {
 
-    grupoCodigo?.addEventListener("input", (event) => {
+
+
         const campo = event.target.closest(".codigo-digit");
         if (!campo) return;
 
@@ -564,7 +602,11 @@ if (modalRecuperarSenha) {
         }
 
         const proximoCampo = camposCodigoRecuperacao[Math.min(indice + Math.max(digitos.length, 1), camposCodigoRecuperacao.length - 1)];
+
         if (campo.value && proximoCampo !== campo) proximoCampo.focus();
+        if (obterCodigoRecuperacao()) {
+            await enviarCodigoParaBackend();
+        }
     });
 
     grupoCodigo?.addEventListener("keydown", (event) => {
@@ -579,7 +621,8 @@ if (modalRecuperarSenha) {
         }
     });
 
-    grupoCodigo?.addEventListener("paste", (event) => {
+    //enviar codigo para API
+    grupoCodigo?.addEventListener("paste", async (event) => {
         const campo = event.target.closest(".codigo-digit");
         if (!campo) return;
 
@@ -603,9 +646,15 @@ if (modalRecuperarSenha) {
 
         const foco = Math.min(indiceInicial + digitos.length, camposCodigoRecuperacao.length - 1);
         camposCodigoRecuperacao[foco].focus();
+
+        if (obterCodigoRecuperacao()) {
+            await enviarCodigoParaBackend();
+        }
+
     });
 
     modalRecuperarSenha.addEventListener("click", (event) => {
+
         const iconeVisibilidade = event.target.closest(".toggle-senha");
         if (!iconeVisibilidade) return;
 
@@ -629,10 +678,19 @@ if (modalRecuperarSenha) {
         iconeVisibilidade.click();
     });
 
+    //enviar nova senha para a API
     botaoRedefinirSenha?.addEventListener("click", async () => {
+        console.log("clicckou")
+        if (!tokenRecuperarSenha) {
+            window.alert("[ERRO] Voce não possui autorização para realizar esta operação, faça a validação do seu email e receba o codigo de autenticação")
+        }
+
         limparMensagemRecuperacao(mensagemModalRecuperarSenha);
+
         const codigo = camposCodigoRecuperacao.map((campo) => campo.value).join("");
+
         const novaSenha = campoNovaSenhaRecuperacao?.value || "";
+
         const confirmarSenha = campoConfirmarSenhaRecuperacao?.value || "";
 
         if (codigo.length !== camposCodigoRecuperacao.length || !/^\d{6}$/.test(codigo)) {
@@ -656,28 +714,38 @@ if (modalRecuperarSenha) {
         }
 
         try {
-            await validarCodigoEAtualizarSenha(codigo, novaSenha);
-            if (typeof window.showToast === "function") {
-                window.showToast("Senha redefinida com sucesso!", "success");
-            }
-            limparModalRecuperarSenha();
-            window.fecharModal?.("modal-recuperar-senha");
-        } catch (error) {
-            notificarErroRecuperacaoSenha(error.message);
-        }
-    });
 
+            await redefinirSenha(tokenRecuperarSenha, novaSenha);
+
+            window.showToast("Senha alterada com sucesso", "success");
+
+            limparModalRecuperarSenha();
+
+            desabilitarCamposCodigo(false);
+
+            desabilitarCamposSenha(true);
+
+            window.fecharModal?.("modal-recuperar-senha");
+
+        } catch (error) {
+
+            console.error(error)
+            notificarErroRecuperacaoSenha(error.message || "Houve uma falha ao redefinir a senha, tente novamente após 5 minutos");
+        }
+
+    });
+    //solicitar um novo codigo
     botaoReenviarCodigo?.addEventListener("click", async () => {
         try {
 
-            await solicitarCodigoRecuperarSenha(identificadorRecuperacaoSenha);
+            await solicitarCodigoRecuperarSenha(emailSolicitanteRecuperarSenha);
             iniciarContadorExpiracao();
             window.showToast("Codigo reenviado para o seu Email", "success")
 
         } catch (error) {
             console.error(error)
             notificarErroRecuperacaoSenha(error.message);
-            window.showToast(error.message, "error")
+            window.showToast(error.message || "Não foi possivel reenviar um novo codigo, por favor valide seu email novamnete" , "error")
         }
     });
 
@@ -687,6 +755,9 @@ if (modalRecuperarSenha) {
             camposCodigoRecuperacao[0]?.focus();
             return;
         }
+
+        desabilitarCamposCodigo(false);
+        desabilitarCamposSenha(true);
 
         limparModalRecuperarSenha();
         focoRetornoRecuperacaoSenha?.focus();

@@ -73,7 +73,7 @@ export const recuperarUsuario = async (email) => {
         throw error
     }
 }
-
+//fluxo recuperar senha solicitarCodigoRecuperarSenha  => validarCodigoRecuperarSenha => redefinirSenha
 export const solicitarCodigoRecuperarSenha = async (email) => {
 
     try {
@@ -145,6 +145,44 @@ export const validarCodigoRecuperarSenha = async (codigoRecuperacao, email)=>{
     }
 
 }
+
+export const redefinirSenha = async (tokenRecuperacao, novaSenha)=>{
+
+    try{
+
+        if(!tokenRecuperacao){
+            throw Error("Você não possui autorização para realizar esta operação, valide seu email e receba o codigo de autenticação antes")
+        }
+        if(!novaSenha){
+            throw Error("Informe a sua nova senha")
+        }
+
+        const response = await fetch(`${API_URL}/auth/recuperacao-senha/redefinir`,{
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${tokenRecuperacao}`
+            },
+            body: JSON.stringify({
+                novaSenha
+            })
+        })
+
+        const data = await response.json();
+
+        if(!response.ok){
+              throw new Error(
+                data.message || data.error || "Erro ao tentar redefinir senha."
+            )
+        }
+
+        return data;
+
+    }catch(error){
+        console.error("Falha ao tentar redefinir senha", error);
+        throw error;
+    }
+};     
 
 export const autentincarDados = async (user, senha) => {
 
