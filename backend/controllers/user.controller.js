@@ -680,8 +680,9 @@ export const recuperarUsuario = async (req, res) => {
         if (!process.env.FRONTEND_URL) {
             throw new Error("FRONTEND_URL não definida no ambiente do Render");
         }
-        
-        const linkVerificacao = `${window.location.origin}?token=${encodeURIComponent(tokenParaEnviar)}`;
+        const PORTA_ENDERECO_ALTERNATIVA = "http://127.0.0.1:5501/frontend/paginas/confirmar-recuperar-usuario.html"
+
+        const linkVerificacao = `${process.env.FRONTEND_URL || PORTA_ENDERECO_ALTERNATIVA}?token=${encodeURIComponent(tokenParaEnviar)}`;
 
         const html = await montarEmailRecuperarUsuario(
             usuario.nome,
@@ -927,7 +928,7 @@ export const autorizarTrocarSenha = async (req, res) => {
         console.log(codigoId)
 
         const tokenPendente = await codigoRecuperacaoRepository.buscarTokenPendenteRecuperarSenha({
-            userId : usuarioid,
+            userId: usuarioid,
             finalidade
         });
 
@@ -944,7 +945,7 @@ export const autorizarTrocarSenha = async (req, res) => {
                 tokenHash,
                 finalidade
             );
-            
+
             console.log("[RESULTADO] resultado geral da criação", resultado)
 
             if (!resultado) {
@@ -965,7 +966,7 @@ export const autorizarTrocarSenha = async (req, res) => {
             const resultado = await codigoRecuperacaoRepository.atualizarTokenRecuperacaoSenha({
                 tokenNovoHash: tokenHash,
                 tokenPendenteId: tokenPendente.id,
-                finalidade, 
+                finalidade,
                 codigoId
             });
 
@@ -997,7 +998,7 @@ export const redefinirSenha = async (req, res) => {
         const finalidade = "recuperar_senha";
         const token = req.headers.authorization?.replace("Bearer", "").trim();
 
-        const {novaSenha} = req.body;
+        const { novaSenha } = req.body;
 
         if (!token) {
             return res.status(400).json({
@@ -1021,12 +1022,12 @@ export const redefinirSenha = async (req, res) => {
         );
 
         return res.status(200).json({
-            message : "senha alterada com sucesso"
+            message: "senha alterada com sucesso"
         })
 
     } catch (error) {
         console.error("[ERRO AO REDEFINIR SENHA]", error)
-        
+
         return res.status(error.statusCode || 500).json({
             message: error.message || "Erro interno no servidor"
         })
