@@ -553,6 +553,7 @@
 }
 
 #modal-recuperar-senha .codigo-inputs {
+    position: relative;
     display: flex;
     justify-content: center;
     gap: 10px;
@@ -578,6 +579,37 @@
     background: var(--card-bg);
     box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.14);
     outline: none;
+}
+
+#modal-recuperar-senha .campo-bloqueado {
+    position: relative;
+}
+
+#modal-recuperar-senha .codigo-inputs .indicador-bloqueio {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: none;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: #64748b;
+    color: #ffffff;
+    font-size: 0.8rem;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+#modal-recuperar-senha .codigo-inputs.campo-bloqueado .indicador-bloqueio {
+    display: grid;
+}
+
+#modal-recuperar-senha .codigo-inputs.campo-bloqueado .codigo-digit,
+#modal-recuperar-senha .input-senha.campo-bloqueado input {
+    cursor: not-allowed;
+    opacity: 0.8;
 }
 
 #modal-recuperar-senha .divisor-recuperacao {
@@ -655,6 +687,12 @@
     color: var(--primary);
     outline: 2px solid var(--primary);
     outline-offset: 3px;
+}
+
+#modal-recuperar-senha .input-senha.campo-bloqueado .toggle-senha {
+    color: #64748b;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
 #modal-recuperar-senha .btn-recuperar-senha {

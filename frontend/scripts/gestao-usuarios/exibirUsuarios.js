@@ -423,19 +423,63 @@ let expiracaoCodigo = 0;
 let focoRetornoRecuperacaoSenha = null;
 let identificadorRecuperacaoSenha = "";
 
+const sincronizarIndicadorBloqueio = (campo) => {
+    const campoSenha = campo.closest(".input-senha");
+    const grupoCodigo = campo.closest(".codigo-inputs");
+    const container = campoSenha || grupoCodigo;
+
+    if (!container) return;
+
+    const bloqueado = campoSenha
+        ? campo.disabled
+        : camposCodigoRecuperacao.every((input) => input.disabled);
+
+    container.classList.toggle("campo-bloqueado", bloqueado);
+
+    if (campoSenha) {
+        const icone = campoSenha.querySelector(".toggle-senha");
+        if (!icone) return;
+
+        icone.classList.toggle("fa-lock", bloqueado);
+        icone.classList.toggle("fa-solid", bloqueado);
+        icone.classList.toggle("fa-eye", !bloqueado);
+        icone.classList.toggle("fa-regular", !bloqueado);
+        if (bloqueado) icone.classList.remove("fa-eye-slash");
+
+        icone.setAttribute("aria-disabled", String(bloqueado));
+        icone.tabIndex = bloqueado ? -1 : 0;
+        icone.setAttribute("aria-label", bloqueado ? "Campo bloqueado" : "Mostrar senha");
+        return;
+    }
+
+    let indicador = container.querySelector(".indicador-bloqueio");
+    if (!indicador) {
+        indicador = document.createElement("i");
+        indicador.className = "fa-solid fa-lock indicador-bloqueio";
+        indicador.setAttribute("aria-hidden", "true");
+        container.append(indicador);
+    }
+};
 
 const desabilitarCamposCodigo = (desabilitar) => {
     camposCodigoRecuperacao.forEach(campo => {
         campo.disabled = desabilitar;
+        sincronizarIndicadorBloqueio(campo);
     });
 };
 
 const desabilitarCamposSenha = (desabilitar) => {
 
-    campoNovaSenhaRecuperacao.disabled = desabilitar;
-    campoConfirmarSenhaRecuperacao.disabled = desabilitar;
+    [campoNovaSenhaRecuperacao, campoConfirmarSenhaRecuperacao].forEach((campo) => {
+        if (!campo) return;
+        campo.disabled = desabilitar;
+        sincronizarIndicadorBloqueio(campo);
+    });
 
-}
+};
+
+desabilitarCamposCodigo(false);
+desabilitarCamposSenha(true);
 
 const notificarErroRecuperacaoSenha = (mensagem) => {
     if (typeof window.showToast === "function") {
@@ -659,7 +703,7 @@ if (modalRecuperarSenha) {
         if (!iconeVisibilidade) return;
 
         const campo = iconeVisibilidade.parentElement?.querySelector("input");
-        if (!campo) return;
+        if (!campo || campo.disabled) return;
 
         campo.type = campo.type === "password" ? "text" : "password";
         iconeVisibilidade.classList.toggle("fa-eye");
