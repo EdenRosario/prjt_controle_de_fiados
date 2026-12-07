@@ -4,17 +4,29 @@
 
 /* Confirmação de envio de e-mail para recuperação de usuário ou senha. */
 #modal-check-email {
-    display: none;
     align-items: center;
     justify-content: center;
     padding: 24px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
+    /* A base .modal-overlay controla visibilidade e transição. */
 }
 
 #modal-check-email.ativo {
-    display: flex;
     opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 260ms ease-out;
+}
+
+#modal-check-email .modal-check-email-dialog {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition: opacity 180ms ease-in, transform 180ms ease-in;
+}
+
+#modal-check-email.ativo .modal-check-email-dialog {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 260ms ease-out, transform 260ms ease-out;
 }
 
 #modal-check-email .modal-check-email-dialog {
