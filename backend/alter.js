@@ -1,9 +1,9 @@
 import sql from "./conect.js";
-
+const user = "@Carlos"
 const retorno = await sql`
-SELECT id, usuario_id, validado, utilizado, expiracao
-FROM codigos_recuperacao
-WHERE usuario_id = 34;
+  SELECT *
+        FROM usuarios
+        WHERE usuario = ${user}
 `;
 
 console.log("alterações feitas com sucesso!", retorno);

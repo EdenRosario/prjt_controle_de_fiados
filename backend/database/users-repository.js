@@ -96,12 +96,18 @@ export class DatabasePostgres {
 
     async mudarSenha(id, novaSenha) {
 
-        await sql`
-             UPDATE usuarios
-              SET senha_hash = ${novaSenha}
-              WHERE id = ${id};
-        `
+        if (!id || !novaSenha) {
+            throw Error("Id ou senha não recebidos");
+        }
 
+        const resultado = await sql`
+        UPDATE usuarios
+        SET senha_hash = ${novaSenha}
+        WHERE id = ${id}
+        RETURNING id;
+    `;
+
+        return resultado.length > 0;
     }
 
     async atualizarInformacoes({ userId, nome, email, nascimento }) {
@@ -164,7 +170,7 @@ export class DatabasePostgres {
 
     async buscarUsuarioRecuperarSenha(parametro) {
 
-        if(!parametro){
+        if (!parametro) {
             return;
         };
 

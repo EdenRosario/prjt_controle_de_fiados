@@ -501,7 +501,7 @@ const atualizarContadorExpiracao = () => {
     if (segundosRestantes === 0) {
         window.clearInterval(intervaloExpiracaoCodigo);
         intervaloExpiracaoCodigo = null;
-         window.showToast("O código expirou. Solicite um novo código.", "error");
+        window.showToast("O código expirou. Solicite um novo código.", "error");
     }
 };
 
@@ -789,7 +789,7 @@ if (modalRecuperarSenha) {
         } catch (error) {
             console.error(error)
             notificarErroRecuperacaoSenha(error.message);
-            window.showToast(error.message || "Não foi possivel reenviar um novo codigo, por favor valide seu email novamnete" , "error")
+            window.showToast(error.message || "Não foi possivel reenviar um novo codigo, por favor valide seu email novamnete", "error")
         }
     });
 
@@ -862,8 +862,8 @@ const preencherCamposModalAtualizar = (nome, email, nascimento) => {
     definirEstadoAtualizacao(true);
 };
 
-
-const validarDadosAtualizarInfo = async () => {
+//autenticar com token
+const validarDadosAttInfo = async () => {
 
     const usuario = document.getElementById("AtualizarUsuario").value.trim();
     const senhaAtual = document.getElementById("AtualizarSenhaAtual").value;
@@ -876,21 +876,20 @@ const validarDadosAtualizarInfo = async () => {
     }
 
     try {
-
+        
         const autenticacao = await autentincarDados(
             usuario,
             senhaAtual
         )
-        userIdModalAttInformacoes = autenticacao.usuario.id
+        console.log(autenticacao)
+        userIdModalAttInformacoes = autenticacao.id
+    
+        const nome = autenticacao.nome
+        const email = autenticacao.email
 
-        const nome = autenticacao.usuario.nome
-
-        const email = autenticacao.usuario.email
-
-        const dataBanco = autenticacao.usuario.data
-
-        const dataFormatada = dataBanco.split("T")[0];
-
+        const dataBanco = autenticacao.data_nascimento
+        const dataFormatada = dataBanco.split("T")[0]
+        
         if (typeof window.showToast === "function") {
             window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
         }
@@ -965,8 +964,8 @@ const formAttInformacoes = modalAttnformacoes.querySelector("#form-atualizar-inf
 
 const btnValidarAtualizarInformacoes = formAttInformacoes.querySelector("#BtnValidarAtualizacao")
 
-btnValidarAtualizarInformacoes.addEventListener("click", () => {
-    validarDadosAtualizarInfo()
+btnValidarAtualizarInformacoes.addEventListener("click", async () => {
+    await validarDadosAttInfo()
 })
 
 if (modalAtualizarInformacoes && formAtualizarInformacoes) {
@@ -1031,6 +1030,28 @@ const limparFormularioMudarSenha = () => {
     definirEstadoMudarSenha(false);
 };
 
+const validarDadosRedefinirSenha = async(usuario, senha)=>{
+    
+    try{
+
+        if(!usuario || !senha){
+            window.showToast("Preencha todos os campos", "error")
+            return ;
+        }
+
+        const usuarioAutenticado = await autentincarDados(usuario, senha)
+        console.log(usuarioAutenticado)
+        console.log(usuarioAutenticado.id)
+
+        window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
+
+    }catch(error){
+        console.error("Erro ao validar suas informações",error)
+        window.showToast(error.message || "Erro ao validar suas informações", "error")
+    }
+
+}
+
 if (modalMudarSenha && formMudarSenha) {
     const botaoValidarMudarSenha = document.getElementById("BtnValidarMudarSenha");
     const botaoRedefinirMudarSenha = document.getElementById("BtnRedefinirMudarSenha");
@@ -1045,7 +1066,7 @@ if (modalMudarSenha && formMudarSenha) {
         icone.click();
     });
 
-    botaoValidarMudarSenha.addEventListener("click", () => {
+    botaoValidarMudarSenha.addEventListener("click", async () => {
         const usuario = document.getElementById("MudarSenhaUsuario").value.trim();
         const senhaAtual = document.getElementById("MudarSenhaAtual").value;
 
@@ -1056,14 +1077,14 @@ if (modalMudarSenha && formMudarSenha) {
             return;
         }
 
+        await validarDadosRedefinirSenha(usuario, senhaAtual);
+
         definirEstadoMudarSenha(true);
 
-        if (typeof window.showToast === "function") {
-            window.showToast("Dados validados com sucesso!", "success");
-        }
     });
 
-    botaoRedefinirMudarSenha.addEventListener("click", () => {
+    botaoRedefinirMudarSenha.addEventListener("click", async () => {
+
         const novaSenha = document.getElementById("MudarNovaSenha").value;
         const confirmarSenha = document.getElementById("MudarConfirmarSenha").value;
 
@@ -1080,6 +1101,8 @@ if (modalMudarSenha && formMudarSenha) {
             }
             return;
         }
+
+        await mudarSenha()
 
         if (typeof window.showToast === "function") {
             window.showToast("Senha redefinida com sucesso!", "success");

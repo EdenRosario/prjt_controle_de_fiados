@@ -9,7 +9,7 @@ router.post('/login', userController.searchUser)
 
 router.post('/recover', userController.validateRecovery)
 
-router.post('/autenticar', userController.autentincarDados)    
+router.post('/autenticar', userController.validarDados)    
 
 router.post('/recuperacao-usuario/solicitar', userController.recuperarUsuario)
 
@@ -21,9 +21,9 @@ router.post('/recuperacao-senha/autorizar', userController.autorizarTrocarSenha)
 
 router.post('/recuperacao-senha/redefinir', userController.redefinirSenha)
 
-router.get('/', userController.listarTodosUsuarios)
+router.post('/validar', userController.validarDados)
 
-router.put('/:id', userController.update)
+router.get('/', userController.listarTodosUsuarios)
 
 router.put('/:userId', userController.mudarSenha)
 

@@ -425,69 +425,57 @@ export const listarTodosUsuarios = async (req, res) => {
 
 }
 
-export async function update(req, res) {
-
-    try {
-
-        const userId = req.params.id
-        const { newSenha } = req.body
-        const senhaHash = await bcrypt.hash(newSenha, 10)
-
-        if (!userId || !newSenha) {
-
-            res.status(400).json({ msg: "body vazio" })
-
-        }
-
-        await userRepository.update(userId, {
-            newSenha: senhaHash
-        })
-
-        return res.status(200).json({ msg: "senha alterada com sucesso" })
-
-    } catch (error) {
-        console.error(error)
-        return res.status(500).json({
-            error: "Erro interno no servidor"
-        })
-    }
-}
-
-export const autentincarDados = async (req, res) => {
+//valida o usuario da sessão que esta fazendo uma requisião
+export const validarDados = async (req, res) => {
 
     try {
 
         if (!req.body) {
             return res.status(400).json({
-                msg: "body vazio"
+                message: "body vazio"
             })
         }
 
 
-        const { user, senhaAntiga } = req.body
+        const { username, senha } = req.body
 
-        if (!user) {
+        if (!username) {
             return res.status(400).json({
-                msg: "Usuario não recebido"
+                message: "Usuario não recebido"
             })
         }
 
-        if (!senhaAntiga) {
+        if (!senha) {
             return res.status(400).json({
-                msg: "Senha antiga não recebida"
+                message: "Senha antiga não recebida"
             })
         }
 
+        const usuario = await userRepository.autenticarDados(username)
 
-        const dadosUsuario = await userRepository.autenticarDados(user)
-
-        if (!dadosUsuario) {
+        if (!usuario) {
             return res.status(404).json({
-                msg: "Usuario não encontrado na base de dados"
+                message: "Usuario não encontrado na base de dados"
             })
         }
 
-        return res.status(200).json(dadosUsuario.id)
+        const senhaValida = await bcrypt.compare(
+            senha,
+            usuario.senha_hash
+        )
+
+        if (!senhaValida) {
+            return res.status(401).json({
+                message: "Senha invalida"
+            })
+        }
+        const { senha_hash, ...dadosUsuario } = usuario;
+
+        console.log("Original:", usuario);
+        console.log("Sem senha:", dadosUsuario);
+
+        return res.status(200).json(dadosUsuario)
+
     } catch (error) {
         console.error(error)
         return res.status(500).json({
@@ -504,30 +492,31 @@ export const mudarSenha = async (req, res) => {
 
         if (!userId) {
             return res.status(400).json({
-                msg: "ID do usuario não recebido"
+                message: "ID do usuario não recebido"
             })
         }
 
-        const novaSenha = req.body
-
+        const { novaSenha } = req.body
+        console.log("Body recebido:", req.body);
+        console.log("Nova senha recebida:", novaSenha);
         if (!novaSenha) {
             return res.status(400).json({
-                msg: "A nova senha não foi recebida"
+                message: "A nova senha não foi recebida"
             })
         }
 
         const senhaHash = await bcrypt.hash(novaSenha, 10)
-
+        console.log(senhaHash)
         const sucesso = await userRepository.mudarSenha(userId, senhaHash)
 
         if (!sucesso) {
             return res.status(404).json({
-                msg: "Não foi possivel alterar senha"
+                message: "Não foi possivel alterar senha"
             })
         }
 
         return res.status(200).json({
-            msg: "Senha alterada com sucesso"
+            message: "Senha alterada com sucesso"
         })
 
     } catch (error) {
@@ -680,7 +669,7 @@ export const recuperarUsuario = async (req, res) => {
         if (!process.env.FRONTEND_URL) {
             throw new Error("FRONTEND_URL não definida no ambiente do Render");
         }
-     
+
         const linkVerificacao = `${process.env.FRONTEND_URL || process.env.FRONTEND_URL_2}?token=${encodeURIComponent(tokenParaEnviar)}`;
 
         const html = await montarEmailRecuperarUsuario(

@@ -22,11 +22,22 @@
 
 <body>
 
+    <!-- BARRA SUPERIOR: identidade do sistema e identificação visual do usuário -->
+    <header class="app-navbar">
+        <div class="app-brand" aria-label="CFGestão">
+            <i class="fa-solid fa-layer-group app-brand-logo" aria-hidden="true"></i>
+            <span>CFGestão</span>
+        </div>
+        <div class="app-user-area">
+            <span class="app-user-name">Usuário</span>
+            <span class="app-logout-icon" role="img" aria-label="Sair">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+            </span>
+        </div>
+    </header>
+
     <!-- MENU LATERAL -->
     <aside class="sidebar">
-        <div class="sidebar-header">
-            <i class="fa-solid fa-layer-group"></i> CFGestão
-        </div>
         <ul class="sidebar-nav">
             <li class="nav-item active" onclick="navegar('secao-home', this)">
                 <i class="fa-solid fa-house"></i> Início
@@ -454,9 +465,9 @@
                 </button>
 
                 <button class="gestao-usuarios-card" type="button" data-modal-alvo="modal-listar-usuarios">
-                    <i class="fa-solid fa-users gestao-usuarios-card-icone" aria-hidden="true"></i>
+                    <i class="fa-solid fa-user-shield gestao-usuarios-card-icone" aria-hidden="true"></i>
                     <span class="gestao-usuarios-card-conteudo">
-                        <span class="gestao-usuarios-card-titulo">Listar Usuários do Sistema</span>
+                        <span class="gestao-usuarios-card-titulo">Central administrativa</span>
                         <span class="gestao-usuarios-card-descricao">Consulte os usuários cadastrados e suas
                             ações.</span>
                     </span>

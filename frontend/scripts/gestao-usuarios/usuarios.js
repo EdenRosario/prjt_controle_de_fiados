@@ -73,7 +73,7 @@ export const recuperarUsuario = async (email) => {
         throw error
     }
 }
-//fluxo recuperar senha solicitarCodigoRecuperarSenha  => validarCodigoRecuperarSenha => redefinirSenha
+//fluxo para recuperar senha solicitarCodigoRecuperarSenha  => validarCodigoRecuperarSenha => redefinirSenha
 export const solicitarCodigoRecuperarSenha = async (email) => {
 
     try {
@@ -192,14 +192,14 @@ export const autentincarDados = async (user, senha) => {
             throw new Error("Preencha todos os campos")
         };
 
-        const response = await fetch(`${API_URL}/auth/login`, {
+        const response = await fetch(`http://localhost:3000/auth/validar`, {
 
             method: "POST",
             headers: {
                 "Content-type": "application/json"
             },
             body: JSON.stringify({
-                user,
+                username : user,
                 senha
             })
         });
@@ -222,7 +222,7 @@ export const autentincarDados = async (user, senha) => {
 
 //mudar senha pode ser reutilizada no modal de listagem dos usuarios
 
-export const mudarSenha = async (id, novaSenha) => {
+export const mudarSenha = async (id, novaSenha, tokenAuthorization) => {
 
     try {
 

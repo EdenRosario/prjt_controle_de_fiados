@@ -110,3 +110,21 @@ Content-Type: application/json
     "message": "O token de autorização para a troca de senha foi gerado com sucesso e será enviado",
     "tokenRecuperacao": "ac02a2c4d4a9615a029ffb8e974870c0135444c8b765ce3a317a9dcd6bb7f3ac"
 }
+
+###
+POST http://localhost:3000/auth/validar
+Content-Type: application/json
+
+{
+       "username": "@Carlos",
+       "senha": "Es82250361*" 
+}
+
+
+###
+PUT http://localhost:3000/auth/1
+Content-Type: application/json
+
+{
+       "novaSenha": "Es82250361*" 
+} 
