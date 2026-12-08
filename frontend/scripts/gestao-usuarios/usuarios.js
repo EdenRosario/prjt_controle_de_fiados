@@ -1,6 +1,6 @@
 import { API_URL } from "../../config.js"
 
-//funciona
+//funciona restringer para somente contas do tipo adm
 export const criarUsuario = async (name, date, user, senha, email) => {
 
     try {
@@ -185,7 +185,7 @@ export const redefinirSenha = async (tokenRecuperacao, novaSenha)=>{
 };     
 //autenticar dados para a troca de senha e futuramente essa autenticação terá um token de autorização
 export const autentincarDados = async (user, senha) => {
-    console.log("iniciando chamada")
+
     try {
 
         if (!user || !senha) {
@@ -211,7 +211,7 @@ export const autentincarDados = async (user, senha) => {
                 data.message || data.error || "Erro ao autenticar dados do usuario."
             )
         };
-        console.log("RESPOSTA DA API", data)
+
         return data;
 
     } catch (error) {
@@ -254,7 +254,7 @@ export const mudarSenha = async (id, novaSenha) => {
     }
 
 }
-
+//atualizar informações, mas somente depois da autenticação
 export const atualizarInformacoes = async (userId, nome, email, nascimento) => {
     
     try {
@@ -295,11 +295,11 @@ export const atualizarInformacoes = async (userId, nome, email, nascimento) => {
     };
 
 }
-
-export const listarUsuarios = async () => {
+//listar usuarios do sistema para somente admin
+export const listarUsuarios = async (credencial) => {
 
     try {
-
+        
         const response = await fetch(`http://localhost:3000/users`, { method: "GET" })
 
         const usuarios = await response.json();

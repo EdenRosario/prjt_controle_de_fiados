@@ -406,13 +406,7 @@ export const listarTodosUsuarios = async (req, res) => {
 
     try {
 
-        const usuarios = await userRepository();
-
-        if (!usuarios) {
-            return res.status(404).json({
-                msg: "Falha na busca dos usuarios"
-            })
-        }
+        const usuarios = await userRepository.listarTodosUsuarios();
 
         return res.status(200).json(usuarios)
 
@@ -435,7 +429,7 @@ export const validarDados = async (req, res) => {
                 message: "body vazio"
             })
         }
-        
+
         const { username, senha } = req.body
 
         if (!username) {
@@ -588,9 +582,6 @@ export const atualizarInformacoes = async (req, res) => {
         })
     }
 }
-
-
-
 
 export const recuperarUsuario = async (req, res) => {
 

@@ -61,16 +61,21 @@ export class DatabasePostgres {
         return result
     }
 
-    async listarTodosUsuarios() {
+async listarTodosUsuarios() {
+    const usuarios = await sql`
+        SELECT 
+            nome,
+            usuario,    
+            email,
+            ativo,
+            criado_em,
+            atualizado_em
+        FROM usuarios
+        ORDER BY nome
+    `;
 
-        const usuarios = await sql`
-            SELECT * FROM usuarios 
-            ORDER BY nome
-        `;
-
-        return usuarios
-
-    }
+    return usuarios;
+}
 
     async update(id, usuario) {
 
