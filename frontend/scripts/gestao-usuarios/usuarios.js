@@ -299,8 +299,8 @@ export const atualizarInformacoes = async (userId, nome, email, nascimento) => {
 export const listarUsuarios = async (credencial) => {
 
     try {
-        
-        const response = await fetch(`http://localhost:3000/users`, { method: "GET" })
+
+        const response = await fetch(`${API_URL}/auth`, { method: "GET" })
 
         const usuarios = await response.json();
 

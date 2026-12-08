@@ -1131,29 +1131,33 @@ if (modalMudarSenha && formMudarSenha) {
 }
 
 // Listagem local demonstrativa de usuários do sistema
+let usuariosSistema = []
 const modalListaUsuarios = document.getElementById("modal-listar-usuarios");
+
 const tabelaUsuarios = document.getElementById("lista-usuarios-sistema");
+
 const buscaUsuarios = document.getElementById("busca-usuarios-sistema");
+
 const quantidadeUsuarios = document.getElementById("quantidade-usuarios-sistema");
+
 const paginaUsuariosAtual = document.getElementById("usuarios-pagina-atual");
+
 const botaoPaginaUsuariosAnterior = document.getElementById("usuarios-pagina-anterior");
+
 const botaoPaginaUsuariosProxima = document.getElementById("usuarios-pagina-proxima");
+
 const tamanhoPaginaUsuarios = 6;
 
-let usuariosSistema = [
-    { id: "usuario-001", nome: "Ana Silva", usuario: "ana.silva", email: "ana.silva@exemplo.com", ativo: true },
-    { id: "usuario-002", nome: "Bruno Costa", usuario: "bruno.costa", email: "bruno.costa@exemplo.com", ativo: true },
-    { id: "usuario-003", nome: "Carla Souza", usuario: "carla.souza", email: "carla.souza@exemplo.com", ativo: false },
-    { id: "usuario-004", nome: "Daniel Oliveira", usuario: "daniel.oliveira", email: "daniel.oliveira@exemplo.com", ativo: true },
-    { id: "usuario-005", nome: "Elisa Santos", usuario: "elisa.santos", email: "elisa.santos@exemplo.com", ativo: true },
-    { id: "usuario-006", nome: "Felipe Lima", usuario: "felipe.lima", email: "felipe.lima@exemplo.com", ativo: false },
-    { id: "usuario-007", nome: "Gabriela Rocha", usuario: "gabriela.rocha", email: "gabriela.rocha@exemplo.com", ativo: true },
-    { id: "usuario-008", nome: "Helena Martins", usuario: "helena.martins", email: "helena.martins@exemplo.com", ativo: true },
-    { id: "usuario-009", nome: "Igor Ferreira", usuario: "igor.ferreira", email: "igor.ferreira@exemplo.com", ativo: false },
-    { id: "usuario-010", nome: "Joana Ribeiro", usuario: "joana.ribeiro", email: "joana.ribeiro@exemplo.com", ativo: true },
-    { id: "usuario-011", nome: "Lucas Almeida", usuario: "lucas.almeida", email: "lucas.almeida@exemplo.com", ativo: true },
-    { id: "usuario-012", nome: "Marina Carvalho", usuario: "marina.carvalho", email: "marina.carvalho@exemplo.com", ativo: false }
-];
+if(modalListaUsuarios){
+    try{
+         
+         usuariosSistema = await listarUsuarios();   
+         window.showToast("Exibindo lista de usuarios", "success") 
+    }catch(error){
+        console.error("Erro ao listar usuarios do sistema", error)
+        window.showToast("Erro ao listar usuarios do sistema", "error")
+    }
+}
 
 let paginaUsuarios = 1;
 let usuarioSelecionadoParaAcao = null;
@@ -1186,13 +1190,19 @@ const criarBotaoAcao = (rotulo, acao, icone, usuario, classe = "") => {
 };
 
 const renderizarUsuariosSistema = () => {
+
     if (!tabelaUsuarios || !buscaUsuarios) return;
 
     const listaFiltrada = obterUsuariosFiltrados();
+
     const totalPaginas = Math.max(1, Math.ceil(listaFiltrada.length / tamanhoPaginaUsuarios));
+
     paginaUsuarios = Math.min(paginaUsuarios, totalPaginas);
+
     const inicio = (paginaUsuarios - 1) * tamanhoPaginaUsuarios;
+
     const usuariosExibidos = listaFiltrada.slice(inicio, inicio + tamanhoPaginaUsuarios);
+
     tabelaUsuarios.replaceChildren();
 
     if (usuariosExibidos.length === 0) {

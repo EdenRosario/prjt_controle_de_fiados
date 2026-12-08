@@ -63,7 +63,8 @@ export class DatabasePostgres {
 
 async listarTodosUsuarios() {
     const usuarios = await sql`
-        SELECT 
+        SELECT
+            id, 
             nome,
             usuario,    
             email,
