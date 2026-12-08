@@ -9,8 +9,6 @@ router.post('/login', userController.searchUser)
 
 router.post('/recover', userController.validateRecovery)
 
-router.post('/autenticar', userController.validarDados)    
-
 router.post('/recuperacao-usuario/solicitar', userController.recuperarUsuario)
 
 router.post('/recuperar-usuario/confirmar', userController.confirmarRecuperarUsuario)

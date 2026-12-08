@@ -435,8 +435,7 @@ export const validarDados = async (req, res) => {
                 message: "body vazio"
             })
         }
-
-
+        
         const { username, senha } = req.body
 
         if (!username) {
