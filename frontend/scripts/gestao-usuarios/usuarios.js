@@ -183,16 +183,16 @@ export const redefinirSenha = async (tokenRecuperacao, novaSenha)=>{
         throw error;
     }
 };     
-
+//autenticar dados para a troca de senha e futuramente essa autenticação terá um token de autorização
 export const autentincarDados = async (user, senha) => {
-
+    console.log("iniciando chamada")
     try {
 
         if (!user || !senha) {
             throw new Error("Preencha todos os campos")
         };
 
-        const response = await fetch(`http://localhost:3000/auth/validar`, {
+        const response = await fetch(`${API_URL}/auth/validar`, {
 
             method: "POST",
             headers: {
@@ -211,7 +211,7 @@ export const autentincarDados = async (user, senha) => {
                 data.message || data.error || "Erro ao autenticar dados do usuario."
             )
         };
-
+        console.log("RESPOSTA DA API", data)
         return data;
 
     } catch (error) {
@@ -222,7 +222,7 @@ export const autentincarDados = async (user, senha) => {
 
 //mudar senha pode ser reutilizada no modal de listagem dos usuarios
 
-export const mudarSenha = async (id, novaSenha, tokenAuthorization) => {
+export const mudarSenha = async (id, novaSenha) => {
 
     try {
 
@@ -230,7 +230,7 @@ export const mudarSenha = async (id, novaSenha, tokenAuthorization) => {
             throw new Error("Preencha todos os campos")
         };
 
-        const response = await fetch(`http://localhost:3000/auth/${id}`, {
+        const response = await fetch(`${API_URL}/auth/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

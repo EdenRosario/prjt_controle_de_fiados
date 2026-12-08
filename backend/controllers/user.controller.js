@@ -482,7 +482,6 @@ export const validarDados = async (req, res) => {
             error: "Erro intenrno no servidor..."
         })
     }
-
 }
 
 export const mudarSenha = async (req, res) => {

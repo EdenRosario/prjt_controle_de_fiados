@@ -876,20 +876,20 @@ const validarDadosAttInfo = async () => {
     }
 
     try {
-        
+
         const autenticacao = await autentincarDados(
             usuario,
             senhaAtual
         )
         console.log(autenticacao)
         userIdModalAttInformacoes = autenticacao.id
-    
+
         const nome = autenticacao.nome
         const email = autenticacao.email
 
         const dataBanco = autenticacao.data_nascimento
         const dataFormatada = dataBanco.split("T")[0]
-        
+
         if (typeof window.showToast === "function") {
             window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
         }
@@ -1030,23 +1030,28 @@ const limparFormularioMudarSenha = () => {
     definirEstadoMudarSenha(false);
 };
 
-const validarDadosRedefinirSenha = async(usuario, senha)=>{
-    
-    try{
+const validarDadosRedefinirSenha = async (usuario, senha) => {
 
-        if(!usuario || !senha){
+    console.log(`USUARIO E SENHA RECEBIDOS /${usuario} ${senha}`)
+
+    try {
+
+        if (!usuario || !senha) {
             window.showToast("Preencha todos os campos", "error")
-            return ;
+            return;
         }
 
-        const usuarioAutenticado = await autentincarDados(usuario, senha)
+        const usuarioAutenticado = await autentincarDados(
+            usuario,
+            senha
+        )
         console.log(usuarioAutenticado)
         console.log(usuarioAutenticado.id)
-
+        definirEstadoMudarSenha(true);
         window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
 
-    }catch(error){
-        console.error("Erro ao validar suas informações",error)
+    } catch (error) {
+        console.error("Erro ao validar suas informações", error)
         window.showToast(error.message || "Erro ao validar suas informações", "error")
     }
 
@@ -1078,8 +1083,6 @@ if (modalMudarSenha && formMudarSenha) {
         }
 
         await validarDadosRedefinirSenha(usuario, senhaAtual);
-
-        definirEstadoMudarSenha(true);
 
     });
 
