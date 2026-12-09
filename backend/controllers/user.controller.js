@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Resend } from "resend";
+import { json } from "sequelize";
 
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -402,22 +403,7 @@ export async function searchUser(req, res) {
     }
 }
 
-export const listarTodosUsuarios = async (req, res) => {
 
-    try {
-
-        const usuarios = await userRepository.listarTodosUsuarios();
-
-        return res.status(200).json(usuarios)
-
-    } catch (error) {
-        console.error(error)
-        return res.status(500).json({
-            error: "Erro interno no servidor"
-        })
-    }
-
-}
 
 //valida o usuario da sessão que esta fazendo uma requisião
 export const validarDados = async (req, res) => {
@@ -1011,3 +997,66 @@ export const redefinirSenha = async (req, res) => {
     }
 
 }
+
+// acesso admin listagem de usuarios
+
+export const adminListarTodosUsuarios = async (req, res) => {
+
+    try {
+
+        const usuarios = await userRepository.listarTodosUsuarios();
+
+        return res.status(200).json(usuarios)
+
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({
+            error: "Erro interno no servidor"
+        })
+    }
+
+};
+
+export const adminRedefinirSenha = async (req, res)=>{
+
+    try{
+        //authorizatrion do admin
+        const {novaSenha} = req.body
+        const userId = req.params.userId
+
+        if(!userId){
+            return res.status(400).json({
+                message : "ID do usuario não recebido"
+            })
+        }
+        if(!novaSenha){
+            return res.status(400).json({
+                message: "Nova senha não recebida"
+            })
+        }
+
+        const senhaHash = await bcrypt.hash(novaSenha,10)
+
+        const result = await userRepository.mudarSenha(
+            userId,
+            senhaHash
+        )
+
+        if(!result){
+            return res.status(404).json({
+                message : "Houve uma falha ao tentar atualizar a senha do usuario"
+            })
+        }
+
+        res.status(200).json({
+            message : "Senha alterada com sucesso"
+        })
+
+    }catch(error){
+        console.error("Erro ao tentar redefinir senha deste usuario",error)
+        return res.status(500).json({
+            error : "Erro interno no servidor"
+        })
+    }
+
+};

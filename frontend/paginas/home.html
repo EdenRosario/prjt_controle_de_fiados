@@ -956,26 +956,20 @@
                         <label for="redefinir-senha-usuario-nome">Usuário selecionado:</label>
                         <input type="text" class="form-control" id="redefinir-senha-usuario-nome" readonly>
                     </div>
-
-                    <button type="button" class="btn-main" id="btn-autenticar-redefinicao-usuario">
-                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                        Autenticar
-                    </button>
-
                     <hr class="gestao-usuarios-modal-divisor">
 
                     <div class="form-grid">
                         <div class="input-group gestao-usuarios-modal-senha">
                             <label for="redefinir-senha-nova">Nova senha:</label>
                             <input type="password" class="form-control senha" id="redefinir-senha-nova"
-                                placeholder="••••••••" autocomplete="new-password" disabled>
+                                placeholder="••••••••" autocomplete="new-password" >
                             <i class="fa-solid fa-eye toggle-senha" role="button" tabindex="0"
                                 aria-label="Mostrar nova senha"></i>
                         </div>
                         <div class="input-group gestao-usuarios-modal-senha">
                             <label for="redefinir-senha-confirmacao">Confirmar nova senha:</label>
                             <input type="password" class="form-control senha" id="redefinir-senha-confirmacao"
-                                placeholder="••••••••" autocomplete="new-password" disabled>
+                                placeholder="••••••••" autocomplete="new-password">
                             <i class="fa-solid fa-eye toggle-senha" role="button" tabindex="0"
                                 aria-label="Mostrar confirmação de nova senha"></i>
                         </div>
@@ -983,7 +977,7 @@
 
                     <footer class="gestao-usuarios-redefinir-acoes">
                         <button class="btn btn-secondary" type="button" data-fechar-modal>Cancelar</button>
-                        <button type="button" class="btn-main" id="btn-confirmar-redefinicao-usuario" disabled>
+                        <button type="button" class="btn-main" id="btn-confirmar-redefinicao-usuario">
                             <i class="fa-solid fa-key" aria-hidden="true"></i>
                             Redefinir Senha
                         </button>

@@ -1148,17 +1148,6 @@ const botaoPaginaUsuariosProxima = document.getElementById("usuarios-pagina-prox
 
 const tamanhoPaginaUsuarios = 6;
 
-if(modalListaUsuarios){
-    try{
-         
-         usuariosSistema = await listarUsuarios();   
-         window.showToast("Exibindo lista de usuarios", "success") 
-    }catch(error){
-        console.error("Erro ao listar usuarios do sistema", error)
-        window.showToast("Erro ao listar usuarios do sistema", "error")
-    }
-}
-
 let paginaUsuarios = 1;
 let usuarioSelecionadoParaAcao = null;
 
@@ -1417,6 +1406,28 @@ if (modalListaUsuarios && tabelaUsuarios) {
             attributeFilter: ["class"]
         });
     });
+
+    const observerModalUsuarios = new MutationObserver(async () => {
+
+    if (modalListaUsuarios.classList.contains("show")) {
+        try {
+            usuariosSistema = await listarUsuarios();
+            
+             renderizarUsuariosSistema();
+
+        } catch (error) {
+            console.error("Erro ao listar usuários:", error);
+            window.showToast("Erro ao listar usuários do sistema", "error");
+        }
+    }
+
+});
+
+observerModalUsuarios.observe(modalListaUsuarios, {
+    attributes: true,
+    attributeFilter: ["class"]
+});
+
 }
 
 // Autenticação visual e redefinição da senha de outro usuário
