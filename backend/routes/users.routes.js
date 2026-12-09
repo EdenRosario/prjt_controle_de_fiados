@@ -27,6 +27,7 @@ router.put('/:userId', userController.mudarSenha)
 
 router.put('/atualizar/:userId', userController.atualizarInformacoes)
 //admin
-router.put('/admin/redefinir-senha/:userId', userController.adminRedefinirSenha)
+router.patch('/admin/redefinir-senha/:userId', userController.adminRedefinirSenha)
 
 export default router 
+
