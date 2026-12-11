@@ -10,6 +10,8 @@ export class tokensRopository {
     
     //editar_dados
 
+    //mudar_senha
+
     async criarNovoToken({ usuarioId, tokenHash, finalidade }) {
 
         if (!usuarioId || !tokenHash || !finalidade) {

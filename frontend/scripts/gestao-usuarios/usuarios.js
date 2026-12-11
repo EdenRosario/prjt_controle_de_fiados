@@ -191,7 +191,7 @@ export const autentincarDados = async (user, senha) => {
         if (!user || !senha) {
             throw new Error("Preencha todos os campos")
         };
-
+        console.log("AQUI")
         const response = await fetch(`${API_URL}/auth/validar`, {
 
             method: "POST",
@@ -306,7 +306,7 @@ export const adminListarUsuarios = async (credencial) => {
 
         if (!response.ok) {
             throw new Error(
-                usuarios.msg || usuarios.error || "Erro ao tentar listar usuarios."
+                usuarios.message || usuarios.error || "Erro ao tentar listar usuarios."
             )
         }
 
@@ -342,7 +342,7 @@ export const adminMudarSenha = async (idUser, novaSenha) => {
 
         if(!response.ok){
              throw new Error(
-                usuarios.msg || usuarios.error || "Erro ao tentar redefinir a senha deste usuario."
+                usuarios.message || usuarios.error || "Erro ao tentar redefinir a senha deste usuario."
             )
         }
 
@@ -379,7 +379,7 @@ export const adminMudarStatusConta = async (idUser, status) => {
 
         if(!response.ok){
              throw new Error(
-                usuarios.msg || usuarios.error || "Erro ao tentar mudar status da conta deste usuario."
+                data.message || data.error || "Erro ao tentar mudar status da conta deste usuario."
             );
         }
 
@@ -399,7 +399,17 @@ export const adminExcluirContaUsuario = async (userId)=>{
             throw new Error("Informe o id do usuario que deseja excluir a conta")
         }
 
-        const response = await fetch()
+        const response = await fetch(`${API_URL}/auth/admin/excluir-conta/${userId}`,{
+            method: "DELETE"
+        })
+
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(data.message || data.error || "Erro ao tentar deletar a conta deste usuario")
+        }
+        
+        return data;    
 
     }catch(error){
         console.error("Erro ao tentar excluir a conta deste usuario", error)

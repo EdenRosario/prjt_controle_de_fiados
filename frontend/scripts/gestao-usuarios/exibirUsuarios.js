@@ -9,7 +9,8 @@ import {
     redefinirSenha,
     adminListarUsuarios,
     adminMudarSenha,
-    adminMudarStatusConta
+    adminMudarStatusConta,
+    adminExcluirContaUsuario
 } from "./usuarios.js";
 
 let emailSolicitanteRecuperarSenha = null;
@@ -883,7 +884,7 @@ const validarDadosAttInfo = async () => {
             usuario,
             senhaAtual
         )
-        console.log(autenticacao)
+       
         userIdModalAttInformacoes = autenticacao.id
 
         const nome = autenticacao.nome
@@ -1297,7 +1298,7 @@ const abrirConfirmacaoUsuario = (usuario, acao) => {
         excluir: {
             modal: document.getElementById("modal-confirmar-exclusao-usuario"),
             descricao: document.getElementById("descricao-confirmar-exclusao"),
-            mensagem: `A exclusão do usuário ${usuario.nome} será realizada. Esta ação não poderá ser desfeita.`
+            mensagem: `A conta do usuário ${usuario.nome} será excluída permanentemente, assim como todos os registros vinculados a ela.\n\nEsta ação não poderá ser desfeita.\n\nTem certeza de que deseja continuar?`
         }
     }[acao];
 
@@ -1424,27 +1425,37 @@ if (modalListaUsuarios && tabelaUsuarios) {
         }
     });
 
-    document.getElementById("btn-confirmar-exclusao-usuario").addEventListener("click", () => {
-         console.log("click")   
-        const indiceUsuario = usuariosSistema.findIndex(
-            (usuario) => usuario.id === usuarioSelecionadoParaAcao
-        );
-        if (indiceUsuario === -1) return;
-        console.log("usuario selecionando para acao", usuarioSelecionadoParaAcao)
-        console.log(indiceUsuario)
+    document.getElementById("btn-confirmar-exclusao-usuario").addEventListener("click", async () => {
+        
+        try {
+            
+            const indiceUsuario = usuariosSistema.findIndex(
+                (usuario) => usuario.id === usuarioSelecionadoParaAcao
+            );
+    
+            if (indiceUsuario === -1) return;
+           
+            usuariosSistema.splice(indiceUsuario, 1);
+            paginaUsuarios = Math.min(
+                paginaUsuarios,
+                Math.max(1, Math.ceil(obterUsuariosFiltrados().length / tamanhoPaginaUsuarios))
+            );
+            
+            await adminExcluirContaUsuario(usuarioSelecionadoParaAcao)
 
-        usuariosSistema.splice(indiceUsuario, 1);
-        paginaUsuarios = Math.min(
-            paginaUsuarios,
-            Math.max(1, Math.ceil(obterUsuariosFiltrados().length / tamanhoPaginaUsuarios))
-        );
+            renderizarUsuariosSistema();
+    
+            if (typeof window.showToast === "function") window.showToast("Usuário excluído com sucesso.", "success");
+    
+            fecharModalAcaoUsuario(document.getElementById("modal-confirmar-exclusao-usuario"));
 
-        renderizarUsuariosSistema();
+        } catch (error) {
+            console.error(error.message || "Erro ao tentar excluir conta do usuario", error)
+            window.showToast(error.message || "Erro ao tentar excluir conta do usuario", "error")
+        }
 
-        if (typeof window.showToast === "function") window.showToast("Usuário excluído com sucesso.", "success");
-
-        fecharModalAcaoUsuario(document.getElementById("modal-confirmar-exclusao-usuario"));
     });
+
 
     document.querySelectorAll(
         "#modal-confirmar-desativacao-usuario, #modal-confirmar-reativacao-usuario, #modal-confirmar-exclusao-usuario"

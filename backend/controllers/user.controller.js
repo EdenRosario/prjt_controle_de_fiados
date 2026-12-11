@@ -403,12 +403,12 @@ export async function searchUser(req, res) {
     }
 }
 
-
-
 //valida o usuario da sessão que esta fazendo uma requisião
 export const validarDados = async (req, res) => {
 
     try {
+        let tokenParaEnviar = "";
+        const finalidade = "mudar_senha"
 
         if (!req.body) {
             return res.status(400).json({
@@ -448,20 +448,70 @@ export const validarDados = async (req, res) => {
                 message: "Senha invalida"
             })
         }
+
+
+        const tokenPendente = await reaproveitarToken(usuario.id, finalidade);
+
+        if (!tokenPendente) {
+
+            const token = gerarToken();
+            const tokenHash = gerarHashToken(token);
+
+            const tokenSalvo = await tokensrepository.criarNovoToken({
+                usuarioId: usuario.id,
+                tokenHash: tokenHash,
+                finalidade: finalidade
+            })
+
+            if (!tokenSalvo) {
+
+                return res.status(404).json({
+                    message: "Falha ao gerar token de autorização"
+                })
+
+            }
+
+            tokenParaEnviar = token;
+
+        } else {
+
+            const token = gerarToken();
+            const tokenHash = gerarHashToken(token);
+
+            const tokenSalvo = await atualizarToken({
+
+                token: token,
+                tokenNovoHash: tokenHash,
+                tokenPendenteId: tokenPendente.id,
+                finalidade: finalidade
+            });
+
+            if (!tokenSalvo) {
+
+                return res.status(404).json({
+                    message: "Falha ao gerar token de autorização"
+                })
+
+            }
+
+            tokenParaEnviar = token;
+        }
+
+
         const { senha_hash, ...dadosUsuario } = usuario;
 
-        console.log("Original:", usuario);
-        console.log("Sem senha:", dadosUsuario);
-
-        return res.status(200).json(dadosUsuario)
-
+        return res.status(200).json({
+            dadosUsuario,
+            tokenParaEnviar
+        })
+        
     } catch (error) {
         console.error(error)
         return res.status(500).json({
             error: "Erro intenrno no servidor..."
         })
     }
-}
+};
 
 export const mudarSenha = async (req, res) => {
 
@@ -1063,18 +1113,18 @@ export const adminRedefinirSenha = async (req, res) => {
 
 export const adminMudarStatusConta = async (req, res) => {
 
-    try{
+    try {
 
         const usuarioId = req.params.usuarioId
-        const {status} = req.body
+        const { status } = req.body
 
-          if (!usuarioId) {
+        if (!usuarioId) {
             return res.status(400).json({
                 message: "Id do usuario não recebido"
             });
         }
 
-         if (!status) {
+        if (!status) {
             return res.status(400).json({
                 message: "novo status não recebido"
             });
@@ -1082,7 +1132,7 @@ export const adminMudarStatusConta = async (req, res) => {
 
         let novoStatus;
 
-           if (status === "desativar") {
+        if (status === "desativar") {
             novoStatus = false;
         } else if (status === "reativar") {
             novoStatus = true;
@@ -1091,22 +1141,22 @@ export const adminMudarStatusConta = async (req, res) => {
                 message: "Ação inválida"
             });
         }
-        
-       const usuario = await userRepository.buscarUsuario(usuarioId)     
 
-            if (!usuario) {
+        const usuario = await userRepository.buscarUsuario(usuarioId)
+
+        if (!usuario) {
             return res.status(404).json({
                 message: "usuario não encontrado"
             });
         }
 
-            if(usuario.ativo === novoStatus){
+        if (usuario.ativo === novoStatus) {
             return res.status(409).json({
-                message : `o cliente ja está ${novoStatus ? "ativo" : "desativado"}.`
+                message: `o cliente ja está ${novoStatus ? "ativo" : "desativado"}.`
             })
         }
 
-           const usuarioNovoStatus= await userRepository.mudarStatusConta(usuarioId, novoStatus);    
+        const usuarioNovoStatus = await userRepository.mudarStatusConta(usuarioId, novoStatus);
 
         if (!usuarioNovoStatus) {
             return res.status(400).json({
@@ -1114,48 +1164,48 @@ export const adminMudarStatusConta = async (req, res) => {
             })
         }
 
-         return res.status(200).json({
-            message : "Status do usuario atualizado com sucesso"
-         });
+        return res.status(200).json({
+            message: "Status do usuario atualizado com sucesso"
+        });
 
-    }catch(error){
-        console.error("Erro ao tentar mudar status da conta deste usuario",error)
+    } catch (error) {
+        console.error("Erro ao tentar mudar status da conta deste usuario", error)
         return res.status(500).json({
-            message : "Erro interno no servidor"
+            message: "Erro interno no servidor"
         })
     }
 
 }
 
-export const adminExcluirContaUsuario = async (req, res)=>{
+export const adminExcluirContaUsuario = async (req, res) => {
 
     try {
-        
-         const userId = req.params.userId;
-         
-         if(!userId){
+
+        const userId = req.params.userId;
+
+        if (!userId) {
             return res.status(400).json({
-                message : "ID do usuario não recebido"
+                message: "ID do usuario não recebido"
             })
-         }
+        }
 
-         const usuario = await userRepository.excluirContaUsuario(userId);
+        const usuario = await userRepository.excluirContaUsuario(userId);
 
-         if(!usuario){
+        if (!usuario) {
             return res.status(404).json({
-                message : "Usuario não encontrado"
+                message: "Usuario não encontrado"
             })
-         }
+        }
 
-         return res.status(200).json({
-            message : "Conta e registros vinculados ao usuario excluidos com sucesso"
-         })
-         
+        return res.status(200).json({
+            message: "Conta e registros vinculados ao usuario excluidos com sucesso"
+        })
+
     } catch (error) {
-         console.error("Erro ao tentar excluir a conta deste usuario",error)   
-         return res.status(500).json({
-            error : "Erro inter no servidor"
-         })
+        console.error("Erro ao tentar excluir a conta deste usuario", error)
+        return res.status(500).json({
+            error: "Erro inter no servidor"
+        })
     }
 
 }
