@@ -408,7 +408,7 @@ export const validarDados = async (req, res) => {
 
     try {
         let tokenParaEnviar = "";
-        const finalidade = "alterar_dados"
+        const finalidade = "editar_dados"
 
         if (!req.body) {
             return res.status(400).json({
@@ -458,6 +458,7 @@ export const validarDados = async (req, res) => {
             finalidade : finalidade
         });
         console.log("TOKEN PENDENTE")
+
         if (!tokenPendente) {
 
             const token = gerarToken();
