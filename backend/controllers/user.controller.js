@@ -1126,3 +1126,36 @@ export const adminMudarStatusConta = async (req, res) => {
     }
 
 }
+
+export const adminExcluirContaUsuario = async (req, res)=>{
+
+    try {
+        
+         const userId = req.params.userId;
+         
+         if(!userId){
+            return res.status(400).json({
+                message : "ID do usuario não recebido"
+            })
+         }
+
+         const usuario = await userRepository.excluirContaUsuario(userId);
+
+         if(!usuario){
+            return res.status(404).json({
+                message : "Usuario não encontrado"
+            })
+         }
+
+         return res.status(200).json({
+            message : "Conta e registros vinculados ao usuario excluidos com sucesso"
+         })
+         
+    } catch (error) {
+         console.error("Erro ao tentar excluir a conta deste usuario",error)   
+         return res.status(500).json({
+            error : "Erro inter no servidor"
+         })
+    }
+
+}

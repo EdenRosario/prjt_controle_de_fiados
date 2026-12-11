@@ -8,7 +8,8 @@ import {
     validarCodigoRecuperarSenha,
     redefinirSenha,
     adminListarUsuarios,
-    adminMudarSenha
+    adminMudarSenha,
+    adminMudarStatusConta
 } from "./usuarios.js";
 
 let emailSolicitanteRecuperarSenha = null;
@@ -1130,7 +1131,7 @@ if (modalMudarSenha && formMudarSenha) {
     });
 }
 
-// Listagem local demonstrativa de usuários do sistema
+// Listagem usuarios do sistema
 let usuariosSistema = []
 const modalListaUsuarios = document.getElementById("modal-listar-usuarios");
 
@@ -1367,39 +1368,81 @@ if (modalListaUsuarios && tabelaUsuarios) {
         abrirConfirmacaoUsuario(usuario, acao);
     });
 
-    document.getElementById("btn-confirmar-desativacao-usuario").addEventListener("click", () => {
-        const usuario = encontrarUsuarioSistema(usuarioSelecionadoParaAcao);
-        if (!usuario) return;
+    document.getElementById("btn-confirmar-desativacao-usuario").addEventListener("click", async () => {
+        //desativar conta do usuario
+        try {
 
-        usuario.ativo = false;
-        renderizarUsuariosSistema();
-        if (typeof window.showToast === "function") window.showToast("Usuário desativado com sucesso.", "success");
-        fecharModalAcaoUsuario(document.getElementById("modal-confirmar-desativacao-usuario"));
+            const usuario = encontrarUsuarioSistema(usuarioSelecionadoParaAcao);
+
+            if (!usuario) return;
+
+            usuario.ativo = false;
+
+            await adminMudarStatusConta(
+                usuario.id,
+                "desativar"
+            )
+
+            renderizarUsuariosSistema();
+
+            if (typeof window.showToast === "function") window.showToast("Usuário desativado com sucesso.", "success");
+
+            fecharModalAcaoUsuario(document.getElementById("modal-confirmar-desativacao-usuario"));
+
+        } catch (error) {
+            console.log("Houve uma falha ao tentar desativar a conta deste usuario")
+            window.showToast(error.message || "Houve uma falha ao tentar desativar a conta deste usuario", "error")
+        }
+
+
     });
 
-    document.getElementById("btn-confirmar-reativacao-usuario").addEventListener("click", () => {
-        const usuario = encontrarUsuarioSistema(usuarioSelecionadoParaAcao);
-        if (!usuario) return;
+    document.getElementById("btn-confirmar-reativacao-usuario").addEventListener("click", async () => {
 
-        usuario.ativo = true;
-        renderizarUsuariosSistema();
-        if (typeof window.showToast === "function") window.showToast("Usuário reativado com sucesso.", "success");
-        fecharModalAcaoUsuario(document.getElementById("modal-confirmar-reativacao-usuario"));
+        try {
+
+            const usuario = encontrarUsuarioSistema(usuarioSelecionadoParaAcao);
+
+            if (!usuario) return;
+        
+            usuario.ativo = true;
+
+            await adminMudarStatusConta(usuario.id, "reativar")
+
+            renderizarUsuariosSistema();
+
+            if (typeof window.showToast === "function") window.showToast("Usuário reativado com sucesso.", "success");
+
+            fecharModalAcaoUsuario(document.getElementById("modal-confirmar-reativacao-usuario"));
+
+        } catch (error) {
+
+            console.error("Houve uma falha ao tentar reativar a conta deste usuario", error);
+
+            if (typeof window.showToast === "function") window.showToast(error.message || "Houve uma falha ao tentar reativar a conta deste usuario", "error");
+
+        }
     });
 
     document.getElementById("btn-confirmar-exclusao-usuario").addEventListener("click", () => {
+         console.log("click")   
         const indiceUsuario = usuariosSistema.findIndex(
             (usuario) => usuario.id === usuarioSelecionadoParaAcao
         );
         if (indiceUsuario === -1) return;
+        console.log("usuario selecionando para acao", usuarioSelecionadoParaAcao)
+        console.log(indiceUsuario)
 
         usuariosSistema.splice(indiceUsuario, 1);
         paginaUsuarios = Math.min(
             paginaUsuarios,
             Math.max(1, Math.ceil(obterUsuariosFiltrados().length / tamanhoPaginaUsuarios))
         );
+
         renderizarUsuariosSistema();
+
         if (typeof window.showToast === "function") window.showToast("Usuário excluído com sucesso.", "success");
+
         fecharModalAcaoUsuario(document.getElementById("modal-confirmar-exclusao-usuario"));
     });
 
@@ -1479,7 +1522,7 @@ if (formRedefinirSenhaUsuario && modalRedefinirSenhaUsuario) {
             const confirmacao = document.getElementById("redefinir-senha-confirmacao").value;
             const usuarioId = document.getElementById("redefinir-senha-usuario-id").value;
 
-    
+
             if (!encontrarUsuarioSistema(usuarioId)) {
                 if (typeof window.showToast === "function") {
                     window.showToast("O usuário selecionado não está mais disponível.", "error");

@@ -200,7 +200,7 @@ export class DatabasePostgres {
         return resultado[0] || null;
     }
 
-        async mudarStatusConta(id, novoStatus) {
+    async mudarStatusConta(id, novoStatus) {
 
         const resultado = await sql`
         UPDATE usuarios
@@ -210,8 +210,34 @@ export class DatabasePostgres {
           AND ativo IS DISTINCT FROM ${novoStatus}
         RETURNING *
     `;
-            
+
         return resultado[0] || null;
     }
+
+async excluirContaUsuario(id) {
+
+    const result = await sql.begin(async (sql) => {
+
+        await sql`
+            DELETE FROM codigos_recuperacao
+            WHERE usuario_id = ${id}
+        `;
+
+        await sql`
+            DELETE FROM tokens_recuperacao
+            WHERE usuario_id = ${id}
+        `;
+
+        const usuario = await sql`
+            DELETE FROM usuarios
+            WHERE id = ${id}
+            RETURNING id
+        `;
+
+        return usuario.length > 0;
+    });
+
+    return result;
+}
 
 };

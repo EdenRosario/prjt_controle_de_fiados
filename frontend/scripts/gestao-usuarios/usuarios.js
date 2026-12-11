@@ -380,15 +380,30 @@ export const adminMudarStatusConta = async (idUser, status) => {
         if(!response.ok){
              throw new Error(
                 usuarios.msg || usuarios.error || "Erro ao tentar mudar status da conta deste usuario."
-            )
+            );
         }
 
         return data;
 
     } catch (error) {
-        console.error("Erro ao tentar atualizar status da conta deste usuario", error)
-        throw error
+        console.error("Erro ao tentar atualizar status da conta deste usuario", error);
+        throw error;
     }
 
-}
+};
 
+export const adminExcluirContaUsuario = async (userId)=>{
+
+    try{
+        if(!userId){
+            throw new Error("Informe o id do usuario que deseja excluir a conta")
+        }
+
+        const response = await fetch()
+
+    }catch(error){
+        console.error("Erro ao tentar excluir a conta deste usuario", error)
+        throw error;
+    }
+
+};
