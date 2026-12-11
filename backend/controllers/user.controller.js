@@ -1017,46 +1017,112 @@ export const adminListarTodosUsuarios = async (req, res) => {
 
 };
 
-export const adminRedefinirSenha = async (req, res)=>{
+export const adminRedefinirSenha = async (req, res) => {
 
-    try{
+    try {
         //authorizatrion do admin
-        const {novaSenha} = req.body
+        const { novaSenha } = req.body
         const userId = req.params.userId
 
-        if(!userId){
+        if (!userId) {
             return res.status(400).json({
-                message : "ID do usuario não recebido"
+                message: "ID do usuario não recebido"
             })
         }
-        if(!novaSenha){
+        if (!novaSenha) {
             return res.status(400).json({
                 message: "Nova senha não recebida"
             })
         }
 
-        const senhaHash = await bcrypt.hash(novaSenha,10)
+        const senhaHash = await bcrypt.hash(novaSenha, 10)
 
         const result = await userRepository.mudarSenha(
             userId,
             senhaHash
         )
 
-        if(!result){
+        if (!result) {
             return res.status(404).json({
-                message : "Houve uma falha ao tentar atualizar a senha do usuario"
+                message: "Houve uma falha ao tentar atualizar a senha do usuario"
             })
         }
 
         res.status(200).json({
-            message : "Senha alterada com sucesso"
+            message: "Senha alterada com sucesso"
         })
 
-    }catch(error){
-        console.error("Erro ao tentar redefinir senha deste usuario",error)
+    } catch (error) {
+        console.error("Erro ao tentar redefinir senha deste usuario", error)
         return res.status(500).json({
-            error : "Erro interno no servidor"
+            error: "Erro interno no servidor"
         })
     }
 
 };
+
+export const adminMudarStatusConta = async (req, res) => {
+
+    try{
+
+        const usuarioId = req.params.usuarioId
+        const {status} = req.body
+
+          if (!usuarioId) {
+            return res.status(400).json({
+                message: "Id do usuario não recebido"
+            });
+        }
+
+         if (!status) {
+            return res.status(400).json({
+                message: "novo status não recebido"
+            });
+        }
+
+        let novoStatus;
+
+           if (status === "desativar") {
+            novoStatus = false;
+        } else if (status === "reativar") {
+            novoStatus = true;
+        } else {
+            return res.status(400).json({
+                message: "Ação inválida"
+            });
+        }
+        
+       const usuario = await userRepository.buscarUsuario(usuarioId)     
+
+            if (!usuario) {
+            return res.status(404).json({
+                message: "usuario não encontrado"
+            });
+        }
+
+            if(usuario.ativo === novoStatus){
+            return res.status(409).json({
+                message : `o cliente ja está ${novoStatus ? "ativo" : "desativado"}.`
+            })
+        }
+
+           const usuarioNovoStatus= await userRepository.mudarStatusConta(usuarioId, novoStatus);    
+
+        if (!usuarioNovoStatus) {
+            return res.status(400).json({
+                message: "Não foi possivel atualizar status do usuario"
+            })
+        }
+
+         return res.status(200).json({
+            message : "Status do usuario atualizado com sucesso"
+         });
+
+    }catch(error){
+        console.error("Erro ao tentar mudar status da conta deste usuario",error)
+        return res.status(500).json({
+            message : "Erro interno no servidor"
+        })
+    }
+
+}

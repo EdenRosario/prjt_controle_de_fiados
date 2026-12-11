@@ -61,8 +61,8 @@ export class DatabasePostgres {
         return result
     }
 
-async listarTodosUsuarios() {
-    const usuarios = await sql`
+    async listarTodosUsuarios() {
+        const usuarios = await sql`
         SELECT
             id, 
             nome,
@@ -75,8 +75,8 @@ async listarTodosUsuarios() {
         ORDER BY nome
     `;
 
-    return usuarios;
-}
+        return usuarios;
+    }
 
     async update(id, usuario) {
 
@@ -188,5 +188,30 @@ async listarTodosUsuarios() {
      `;
         return usuario
     };
+
+    async buscarUsuario(usuarioId) {
+
+        const resultado = await sql`
+        SELECT id, nome, ativo
+        FROM usuarios
+        WHERE id = ${usuarioId}
+    `;
+
+        return resultado[0] || null;
+    }
+
+        async mudarStatusConta(id, novoStatus) {
+
+        const resultado = await sql`
+        UPDATE usuarios
+        SET ativo = ${novoStatus},
+            atualizado_em = CURRENT_TIMESTAMP
+        WHERE id = ${id}
+          AND ativo IS DISTINCT FROM ${novoStatus}
+        RETURNING *
+    `;
+            
+        return resultado[0] || null;
+    }
 
 };

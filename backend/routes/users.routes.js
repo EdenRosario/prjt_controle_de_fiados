@@ -21,13 +21,18 @@ router.post('/recuperacao-senha/redefinir', userController.redefinirSenha)
 
 router.post('/validar', userController.validarDados)
 
-router.get('/', userController.adminListarTodosUsuarios)
+
 
 router.put('/:userId', userController.mudarSenha)
 
 router.put('/atualizar/:userId', userController.atualizarInformacoes)
 //admin
+router.post('/admin/mudar-status/:usuarioId', userController.adminMudarStatusConta)
+
+router.get('/', userController.adminListarTodosUsuarios)
+
 router.patch('/admin/redefinir-senha/:userId', userController.adminRedefinirSenha)
+
 
 export default router 
 
