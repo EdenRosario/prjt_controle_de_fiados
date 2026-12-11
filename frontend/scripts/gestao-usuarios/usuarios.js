@@ -349,9 +349,45 @@ export const adminMudarSenha = async (idUser, novaSenha) => {
         return data;
 
     } catch (error) {
-        console.error("Falha na autenticação do usuario", error)
+        console.error("Falha ao redefinir a senha deste usuario", error)
         throw error
 
+    }
+
+}
+
+export const adminMudarStatusConta = async (idUser, status) => {
+
+    try {
+
+        if (!idUser) {
+            throw new Error("ID e nome do usuario não informados")
+        }
+          if (!status) {
+            throw new Error("Informe o novo status da conta deste usuario")
+        }
+        
+        const response = await fetch(`${API_URL}/auth/admin/mudar-status/${idUser}`,{
+            method: "PATCH",
+            headers: {"Content-Type":"application/json"},
+            body : JSON.stringify({
+                status
+            })
+        })
+
+        const data = await response.json();
+
+        if(!response.ok){
+             throw new Error(
+                usuarios.msg || usuarios.error || "Erro ao tentar mudar status da conta deste usuario."
+            )
+        }
+
+        return data;
+
+    } catch (error) {
+        console.error("Erro ao tentar atualizar status da conta deste usuario", error)
+        throw error
     }
 
 }

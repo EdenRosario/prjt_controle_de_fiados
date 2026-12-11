@@ -27,7 +27,7 @@ router.put('/:userId', userController.mudarSenha)
 
 router.put('/atualizar/:userId', userController.atualizarInformacoes)
 //admin
-router.post('/admin/mudar-status/:usuarioId', userController.adminMudarStatusConta)
+router.patch('/admin/mudar-status/:usuarioId', userController.adminMudarStatusConta)
 
 router.get('/', userController.adminListarTodosUsuarios)
 
