@@ -423,12 +423,13 @@ export const validarDados = async (req, res) => {
                 message: "Usuario não recebido"
             })
         }
-
+        console.log("USUARIO", username)
         if (!senha) {
             return res.status(400).json({
                 message: "Senha antiga não recebida"
             })
         }
+        console.log("SENHA", senha)
 
         const usuario = await userRepository.autenticarDados(username)
 
@@ -437,6 +438,7 @@ export const validarDados = async (req, res) => {
                 message: "Usuario não encontrado na base de dados"
             })
         }
+        console.log("USUARIO ENCONTRADO", usuario)
 
         const senhaValida = await bcrypt.compare(
             senha,
@@ -449,6 +451,7 @@ export const validarDados = async (req, res) => {
             })
         }
 
+        console.log("SENHA VALIDA", senhaValida)
 
         const tokenPendente = await reaproveitarToken(usuario.id, finalidade);
 
@@ -474,9 +477,11 @@ export const validarDados = async (req, res) => {
             tokenParaEnviar = token;
 
         } else {
+            console.log("TOKENPENDENTE", tokenPendente)
 
             const token = gerarToken();
             const tokenHash = gerarHashToken(token);
+            console.log("TOKEN HASH", tokenHash )
 
             const tokenSalvo = await atualizarToken({
 
@@ -493,12 +498,15 @@ export const validarDados = async (req, res) => {
                 })
 
             }
+            console.log("TOKEN SALVO", tokenSalvo)
 
             tokenParaEnviar = token;
         }
 
 
         const { senha_hash, ...dadosUsuario } = usuario;
+        console.log("DADOS USUARIO", dadosUsuario)
+        console.log("TOKEN PARA ENVIAR", tokenParaEnviar)
 
         return res.status(200).json({
             dadosUsuario,
@@ -506,7 +514,7 @@ export const validarDados = async (req, res) => {
         })
 
     } catch (error) {
-        console.error(error)
+        console.error("Falha na validação do usuario" || error.message || error)
         return res.status(500).json({
             error: "Erro intenrno no servidor..."
         })
