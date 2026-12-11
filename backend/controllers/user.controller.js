@@ -453,8 +453,11 @@ export const validarDados = async (req, res) => {
 
         console.log("SENHA VALIDA", senhaValida)
 
-        const tokenPendente = await reaproveitarToken(usuario.id, finalidade);
-
+        const tokenPendente = await tokensrepository.buscarTokenPendentePorUsuario({
+            userId : usuario.id,
+            finalidade : finalidade
+        });
+        console.log("TOKEN PENDENTE")
         if (!tokenPendente) {
 
             const token = gerarToken();
