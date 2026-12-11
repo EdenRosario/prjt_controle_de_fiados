@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Resend } from "resend";
-import { json } from "sequelize";
+
 
 
 const resend = new Resend(process.env.RESEND_API_KEY);

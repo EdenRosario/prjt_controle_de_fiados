@@ -296,7 +296,7 @@ export const atualizarInformacoes = async (userId, nome, email, nascimento) => {
 
 }
 //listar usuarios do sistema para somente admin
-export const listarUsuarios = async (credencial) => {
+export const adminListarUsuarios = async (credencial) => {
 
     try {
 
@@ -319,15 +319,34 @@ export const listarUsuarios = async (credencial) => {
 
 }
 
-export const autenticarUsuarioModalListagem = async (idUser, nome) => {
+export const adminMudarSenha = async (idUser, novaSenha) => {
 
     try {
 
-        if (!idUser || !nome) {
+        if (!idUser) {
             throw new Error("ID e nome do usuario não informados")
         }
+          if (!novaSenha) {
+            throw new Error("Nova senha não informada")
+        }
+        
+        const response = await fetch(`${API_URL}/auth/admin/redefinir-senha/${idUser}`,{
+            method: "PATCH",
+            headers: {"Content-Type":"application/json"},
+            body : JSON.stringify({
+                novaSenha
+            })
+        })
 
-        const response = await fetch(``)
+        const data = await response.json();
+
+        if(!response.ok){
+             throw new Error(
+                usuarios.msg || usuarios.error || "Erro ao tentar redefinir a senha deste usuario."
+            )
+        }
+
+        return data;
 
     } catch (error) {
         console.error("Falha na autenticação do usuario", error)

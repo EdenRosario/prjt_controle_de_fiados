@@ -3,11 +3,12 @@ import {
     autentincarDados,
     mudarSenha,
     atualizarInformacoes,
-    listarUsuarios,
     recuperarUsuario,
     solicitarCodigoRecuperarSenha,
     validarCodigoRecuperarSenha,
-    redefinirSenha
+    redefinirSenha,
+    adminListarUsuarios,
+    adminMudarSenha
 } from "./usuarios.js";
 
 let emailSolicitanteRecuperarSenha = null;
@@ -1045,8 +1046,7 @@ const validarDadosRedefinirSenha = async (usuario, senha) => {
             usuario,
             senha
         )
-        console.log(usuarioAutenticado)
-        console.log(usuarioAutenticado.id)
+
         definirEstadoMudarSenha(true);
         window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
 
@@ -1259,8 +1259,9 @@ const renderizarUsuariosSistema = () => {
     botaoPaginaUsuariosProxima.disabled = paginaUsuarios === totalPaginas;
 };
 
-const encontrarUsuarioSistema = (id) =>
-    usuariosSistema.find((usuario) => usuario.id === String(id));
+const encontrarUsuarioSistema = (id) => {
+    return usuariosSistema.find((usuario) => usuario.id === Number(id));
+}
 
 const abrirModalAcaoUsuario = (modal, usuario) => {
     if (!modal || !usuario) return;
@@ -1327,11 +1328,14 @@ if (modalListaUsuarios && tabelaUsuarios) {
         }
     });
 
+
     tabelaUsuarios.addEventListener("click", (event) => {
+
         const botao = event.target.closest("[data-acao-usuario]");
         if (!botao) return;
 
         const usuario = encontrarUsuarioSistema(botao.dataset.usuarioId);
+
         if (!usuario) {
             if (typeof window.showToast === "function") {
                 window.showToast("Não foi possível localizar o usuário selecionado.", "error");
@@ -1340,16 +1344,23 @@ if (modalListaUsuarios && tabelaUsuarios) {
         }
 
         const acao = botao.dataset.acaoUsuario;
+
         if (acao === "redefinir") {
+
             const modalRedefinir = document.getElementById("modal-redefinir-senha-usuario");
             const formularioRedefinir = document.getElementById("form-redefinir-senha-usuario");
 
             formularioRedefinir.reset();
+
             document.getElementById("redefinir-senha-usuario-id").value = usuario.id;
             document.getElementById("redefinir-senha-usuario-nome").value = `${usuario.nome} (${usuario.usuario})`;
-            definirEstadoRedefinicaoUsuario(false);
+
             restaurarVisibilidadeDasSenhas(formularioRedefinir);
+
             abrirModalAcaoUsuario(modalRedefinir, usuario);
+
+            definirEstadoRedefinicaoUsuario(true);
+
             return;
         }
 
@@ -1409,33 +1420,34 @@ if (modalListaUsuarios && tabelaUsuarios) {
 
     const observerModalUsuarios = new MutationObserver(async () => {
 
-    if (modalListaUsuarios.classList.contains("show")) {
-        try {
-            usuariosSistema = await listarUsuarios();
-            
-             renderizarUsuariosSistema();
+        if (modalListaUsuarios.classList.contains("show")) {
+            try {
+                usuariosSistema = await adminListarUsuarios();
 
-        } catch (error) {
-            console.error("Erro ao listar usuários:", error);
-            window.showToast("Erro ao listar usuários do sistema", "error");
+                renderizarUsuariosSistema();
+
+            } catch (error) {
+                console.error("Erro ao listar usuários:", error);
+                window.showToast("Erro ao listar usuários do sistema", "error");
+            }
         }
-    }
 
-});
+    });
 
-observerModalUsuarios.observe(modalListaUsuarios, {
-    attributes: true,
-    attributeFilter: ["class"]
-});
+    observerModalUsuarios.observe(modalListaUsuarios, {
+        attributes: true,
+        attributeFilter: ["class"]
+    });
 
 }
 
 // Autenticação visual e redefinição da senha de outro usuário
 const formRedefinirSenhaUsuario = document.getElementById("form-redefinir-senha-usuario");
 const modalRedefinirSenhaUsuario = document.getElementById("modal-redefinir-senha-usuario");
-const etapaRedefinicaoUsuario = document.getElementById("btn-autenticar-redefinicao-usuario");
 
 const definirEstadoRedefinicaoUsuario = (ativo) => {
+    if (!formRedefinirSenhaUsuario) return;
+
     [
         document.getElementById("redefinir-senha-nova"),
         document.getElementById("redefinir-senha-confirmacao"),
@@ -1445,7 +1457,9 @@ const definirEstadoRedefinicaoUsuario = (ativo) => {
     });
 };
 
-if (formRedefinirSenhaUsuario && modalRedefinirSenhaUsuario && etapaRedefinicaoUsuario) {
+
+
+if (formRedefinirSenhaUsuario && modalRedefinirSenhaUsuario) {
     const botaoConfirmarRedefinicao = document.getElementById("btn-confirmar-redefinicao-usuario");
 
     definirEstadoRedefinicaoUsuario(false);
@@ -1458,55 +1472,60 @@ if (formRedefinirSenhaUsuario && modalRedefinirSenhaUsuario && etapaRedefinicaoU
         icone.click();
     });
 
-    etapaRedefinicaoUsuario.addEventListener("click", () => {
-        const usuarioId = document.getElementById("redefinir-senha-usuario-id").value;
-        if (!usuarioId || !encontrarUsuarioSistema(usuarioId)) {
-            if (typeof window.showToast === "function") {
-                window.showToast("O usuário selecionado não está mais disponível.", "error");
+    botaoConfirmarRedefinicao.addEventListener("click", async () => {
+
+        try {
+            const senha = document.getElementById("redefinir-senha-nova").value;
+            const confirmacao = document.getElementById("redefinir-senha-confirmacao").value;
+            const usuarioId = document.getElementById("redefinir-senha-usuario-id").value;
+
+    
+            if (!encontrarUsuarioSistema(usuarioId)) {
+                if (typeof window.showToast === "function") {
+                    window.showToast("O usuário selecionado não está mais disponível.", "error");
+                }
+                return;
             }
-            return;
-        }
 
-        definirEstadoRedefinicaoUsuario(true);
-        if (typeof window.showToast === "function") {
-            window.showToast("Usuário autenticado para redefinição.", "success");
-        }
-    });
-
-    botaoConfirmarRedefinicao.addEventListener("click", () => {
-        const senha = document.getElementById("redefinir-senha-nova").value;
-        const confirmacao = document.getElementById("redefinir-senha-confirmacao").value;
-        const usuarioId = document.getElementById("redefinir-senha-usuario-id").value;
-
-        if (!encontrarUsuarioSistema(usuarioId)) {
-            if (typeof window.showToast === "function") {
-                window.showToast("O usuário selecionado não está mais disponível.", "error");
+            if (!senha || !confirmacao) {
+                if (typeof window.showToast === "function") {
+                    window.showToast("Informe a nova senha e sua confirmação.", "error");
+                }
+                return;
             }
-            return;
-        }
 
-        if (!senha || !confirmacao) {
-            if (typeof window.showToast === "function") {
-                window.showToast("Informe a nova senha e sua confirmação.", "error");
+            if (senha !== confirmacao) {
+                if (typeof window.showToast === "function") {
+                    window.showToast("As senhas não conferem.", "error");
+                }
+                return;
             }
-            return;
-        }
 
-        if (senha !== confirmacao) {
-            if (typeof window.showToast === "function") {
-                window.showToast("As senhas não conferem.", "error");
+            if (!senhaForte(senha)) {
+                return;
             }
-            return;
-        }
 
-        if (typeof window.showToast === "function") {
-            window.showToast("Senha redefinida com sucesso!", "success");
-        }
+            formRedefinirSenhaUsuario.reset();
 
-        formRedefinirSenhaUsuario.reset();
-        restaurarVisibilidadeDasSenhas(formRedefinirSenhaUsuario);
-        definirEstadoRedefinicaoUsuario(false);
-        fecharModalAcaoUsuario(modalRedefinirSenhaUsuario);
+            restaurarVisibilidadeDasSenhas(formRedefinirSenhaUsuario);
+
+            definirEstadoRedefinicaoUsuario(false);
+
+            await adminMudarSenha(
+                usuarioId,
+                senha
+            )
+
+            if (typeof window.showToast === "function") {
+                window.showToast("Senha redefinida com sucesso!", "success");
+            }
+            fecharModalAcaoUsuario(modalRedefinirSenhaUsuario);
+
+
+        } catch (error) {
+            console.error("Erro ao redefinir senha do usuario seleceionado", error);
+            window.showToast(error.message || "Houve uma falha ao tentar redefinir a senha deste usuario", "error")
+        }
     });
 
     const aoFecharRedefinicaoUsuario = new MutationObserver(() => {
