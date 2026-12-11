@@ -408,7 +408,7 @@ export const validarDados = async (req, res) => {
 
     try {
         let tokenParaEnviar = "";
-        const finalidade = "mudar_senha"
+        const finalidade = "alterar_dados"
 
         if (!req.body) {
             return res.status(400).json({
@@ -504,7 +504,7 @@ export const validarDados = async (req, res) => {
             dadosUsuario,
             tokenParaEnviar
         })
-        
+
     } catch (error) {
         console.error(error)
         return res.status(500).json({
