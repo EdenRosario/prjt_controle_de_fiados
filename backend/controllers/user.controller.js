@@ -518,7 +518,7 @@ export const validarDados = async (req, res) => {
         })
 
     } catch (error) {
-        console.error("Falha na validação do usuario" || error.message || error)
+        console.error(error)
         return res.status(500).json({
             error: "Erro intenrno no servidor..."
         })

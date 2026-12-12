@@ -12,10 +12,10 @@ import {
     adminMudarStatusConta,
     adminExcluirContaUsuario
 } from "./usuarios.js";
-
+let tokenRecuperarSenhaRapido = null;
 let emailSolicitanteRecuperarSenha = null;
 let tokenRecuperarSenha = null;
-let userIdModalAttInformacoes = null
+let userIdModalAttInformacoes = null;
 const modalCriarAcesso = document.getElementById("modal-criar-acesso");
 const formCriarAcesso = document.getElementById("form-criar-acesso");
 
@@ -1048,7 +1048,9 @@ const validarDadosRedefinirSenha = async (usuario, senha) => {
             usuario,
             senha
         )
-
+        //aqui
+        tokenRecuperarSenhaRapido = usuarioAutenticado.tokenParaEnviar
+        console.log(tokenRecuperarSenhaRapido)
         definirEstadoMudarSenha(true);
         window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
 
