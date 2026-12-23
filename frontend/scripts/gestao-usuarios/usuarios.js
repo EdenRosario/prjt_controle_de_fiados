@@ -88,7 +88,7 @@ export const solicitarCodigoRecuperarSenha = async (email) => {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                parametro : email
+                parametro: email
             })
 
         });
@@ -111,16 +111,16 @@ export const solicitarCodigoRecuperarSenha = async (email) => {
 
 }
 
-export const validarCodigoRecuperarSenha = async (codigoRecuperacao, email)=>{
+export const validarCodigoRecuperarSenha = async (codigoRecuperacao, email) => {
 
-    try{
+    try {
 
-        if(!codigoRecuperacao || !email){
+        if (!codigoRecuperacao || !email) {
             throw Error("Informe o código de recuperação e seu e-mail ou usuário.")
         }
-        
-        const response = await fetch(`${API_URL}/auth/recuperacao-senha/autorizar`,{
-            method : "POST",
+
+        const response = await fetch(`${API_URL}/auth/recuperacao-senha/autorizar`, {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 codigoRecuperacao,
@@ -129,8 +129,8 @@ export const validarCodigoRecuperarSenha = async (codigoRecuperacao, email)=>{
         });
 
         const data = await response.json();
-        
-         if (!response.ok) {
+
+        if (!response.ok) {
 
             throw new Error(
                 data.message || data.error || "Erro ao solicitar codigo de recuperação."
@@ -139,25 +139,25 @@ export const validarCodigoRecuperarSenha = async (codigoRecuperacao, email)=>{
 
         return data;
 
-    }catch(error){
+    } catch (error) {
         console.error("Não foi possivel validar o codigo", error);
         throw error;
     }
 
 }
 
-export const redefinirSenha = async (tokenRecuperacao, novaSenha)=>{
+export const redefinirSenha = async (tokenRecuperacao, novaSenha) => {
 
-    try{
+    try {
 
-        if(!tokenRecuperacao){
+        if (!tokenRecuperacao) {
             throw Error("Você não possui autorização para realizar esta operação, valide seu email e receba o codigo de autenticação antes")
         }
-        if(!novaSenha){
+        if (!novaSenha) {
             throw Error("Informe a sua nova senha")
         }
 
-        const response = await fetch(`${API_URL}/auth/recuperacao-senha/redefinir`,{
+        const response = await fetch(`${API_URL}/auth/recuperacao-senha/redefinir`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -170,19 +170,19 @@ export const redefinirSenha = async (tokenRecuperacao, novaSenha)=>{
 
         const data = await response.json();
 
-        if(!response.ok){
-              throw new Error(
+        if (!response.ok) {
+            throw new Error(
                 data.message || data.error || "Erro ao tentar redefinir senha."
             )
         }
 
         return data;
 
-    }catch(error){
+    } catch (error) {
         console.error("Falha ao tentar redefinir senha", error);
         throw error;
     }
-};     
+};
 //autenticar dados para a troca de senha e futuramente essa autenticação terá um token de autorização
 export const autentincarDados = async (user, senha) => {
 
@@ -199,7 +199,7 @@ export const autentincarDados = async (user, senha) => {
                 "Content-type": "application/json"
             },
             body: JSON.stringify({
-                username : user,
+                username: user,
                 senha
             })
         });
@@ -222,9 +222,13 @@ export const autentincarDados = async (user, senha) => {
 
 //mudar senha pode ser reutilizada no modal de listagem dos usuarios
 
-export const mudarSenha = async (id, novaSenha) => {
+export const mudarSenha = async (id, novaSenha, token) => {
 
     try {
+
+        if(!token){
+            throw new Error("Voce não esta autenticado para realizar esta operação")
+        }
 
         if (!id || !novaSenha) {
             throw new Error("Preencha todos os campos")
@@ -232,7 +236,10 @@ export const mudarSenha = async (id, novaSenha) => {
 
         const response = await fetch(`${API_URL}/auth/${id}`, {
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
             body: JSON.stringify({
                 novaSenha
             })
@@ -255,9 +262,13 @@ export const mudarSenha = async (id, novaSenha) => {
 
 }
 //atualizar informações, mas somente depois da autenticação
-export const atualizarInformacoes = async (userId, nome, email, nascimento) => {
-    
+export const atualizarInformacoes = async (token, userId, nome, email, nascimento) => {
+
     try {
+
+        if (!token) {
+            throw new Error("Voce não esta autenticado para realizar esta operação")
+        }
 
         if (!userId) {
             throw new Error("ID do usuario não informado")
@@ -270,11 +281,14 @@ export const atualizarInformacoes = async (userId, nome, email, nascimento) => {
         const response = await fetch(`${API_URL}/auth/atualizar/${userId}`, {
 
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
             body: JSON.stringify({
-                nome,
                 email,
-                nascimento
+                nascimento,
+                nome
             })
 
         })
@@ -326,22 +340,22 @@ export const adminMudarSenha = async (idUser, novaSenha) => {
         if (!idUser) {
             throw new Error("ID e nome do usuario não informados")
         }
-          if (!novaSenha) {
+        if (!novaSenha) {
             throw new Error("Nova senha não informada")
         }
-        
-        const response = await fetch(`${API_URL}/auth/admin/redefinir-senha/${idUser}`,{
+
+        const response = await fetch(`${API_URL}/auth/admin/redefinir-senha/${idUser}`, {
             method: "PATCH",
-            headers: {"Content-Type":"application/json"},
-            body : JSON.stringify({
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
                 novaSenha
             })
         })
 
         const data = await response.json();
 
-        if(!response.ok){
-             throw new Error(
+        if (!response.ok) {
+            throw new Error(
                 usuarios.message || usuarios.error || "Erro ao tentar redefinir a senha deste usuario."
             )
         }
@@ -363,22 +377,22 @@ export const adminMudarStatusConta = async (idUser, status) => {
         if (!idUser) {
             throw new Error("ID e nome do usuario não informados")
         }
-          if (!status) {
+        if (!status) {
             throw new Error("Informe o novo status da conta deste usuario")
         }
-        
-        const response = await fetch(`${API_URL}/auth/admin/mudar-status/${idUser}`,{
+
+        const response = await fetch(`${API_URL}/auth/admin/mudar-status/${idUser}`, {
             method: "PATCH",
-            headers: {"Content-Type":"application/json"},
-            body : JSON.stringify({
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
                 status
             })
         })
 
         const data = await response.json();
 
-        if(!response.ok){
-             throw new Error(
+        if (!response.ok) {
+            throw new Error(
                 data.message || data.error || "Erro ao tentar mudar status da conta deste usuario."
             );
         }
@@ -392,26 +406,26 @@ export const adminMudarStatusConta = async (idUser, status) => {
 
 };
 
-export const adminExcluirContaUsuario = async (userId)=>{
+export const adminExcluirContaUsuario = async (userId) => {
 
-    try{
-        if(!userId){
+    try {
+        if (!userId) {
             throw new Error("Informe o id do usuario que deseja excluir a conta")
         }
 
-        const response = await fetch(`${API_URL}/auth/admin/excluir-conta/${userId}`,{
+        const response = await fetch(`${API_URL}/auth/admin/excluir-conta/${userId}`, {
             method: "DELETE"
         })
 
         const data = await response.json();
 
-        if(!response.ok){
+        if (!response.ok) {
             throw new Error(data.message || data.error || "Erro ao tentar deletar a conta deste usuario")
         }
-        
-        return data;    
 
-    }catch(error){
+        return data;
+
+    } catch (error) {
         console.error("Erro ao tentar excluir a conta deste usuario", error)
         throw error;
     }

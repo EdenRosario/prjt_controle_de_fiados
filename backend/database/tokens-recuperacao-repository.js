@@ -10,7 +10,7 @@ export class tokensRopository {
     
     //editar_dados
 
-    //alterar_dados
+   
 
     async criarNovoToken({ usuarioId, tokenHash, finalidade }) {
 

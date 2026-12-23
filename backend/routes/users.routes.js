@@ -23,7 +23,7 @@ router.post('/validar', userController.validarDados)
 
 router.put('/:userId', userController.mudarSenha)
 
-router.put('/atualizar/:userId', userController.atualizarInformacoes)
+router.put('/atualizar/:userId', userController.alterarInformacoes)
 //admin
 router.patch('/admin/mudar-status/:usuarioId', userController.adminMudarStatusConta)
 
@@ -34,4 +34,3 @@ router.patch('/admin/redefinir-senha/:userId', userController.adminRedefinirSenh
 router.delete('/admin/excluir-conta/:userId', userController.adminExcluirContaUsuario)
 
 export default router 
-

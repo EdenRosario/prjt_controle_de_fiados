@@ -403,7 +403,8 @@ export async function searchUser(req, res) {
     }
 }
 
-//valida o usuario da sessão que esta fazendo uma requisião
+//responsavel por validar os dados e gerar um token de autorização para mudar a senha ou mudar informações
+
 export const validarDados = async (req, res) => {
 
     try {
@@ -454,8 +455,8 @@ export const validarDados = async (req, res) => {
         console.log("SENHA VALIDA", senhaValida)
 
         const tokenPendente = await tokensrepository.buscarTokenPendentePorUsuario({
-            userId : usuario.id,
-            finalidade : finalidade
+            userId: usuario.id,
+            finalidade: finalidade
         });
         console.log("TOKEN PENDENTE")
 
@@ -485,7 +486,7 @@ export const validarDados = async (req, res) => {
 
             const token = gerarToken();
             const tokenHash = gerarHashToken(token);
-            console.log("TOKEN HASH", tokenHash )
+            console.log("TOKEN HASH", tokenHash)
 
             const tokenSalvo = await atualizarToken({
 
@@ -525,9 +526,83 @@ export const validarDados = async (req, res) => {
     }
 };
 
+export const alterarInformacoes = async (req, res) => {
+
+    try {
+        const token = req.headers.authorization?.replace("Bearer", "").trim();
+        const userId = req.params.userId
+
+        const { email, nascimento, nome } = req.body
+
+        if (!token) {
+            return res.status(400).json({
+                message: "Token não recebido"
+            })
+        }
+
+        if (!userId) {
+            return res.status(400).json({
+                message: "ID do usuario não recebido"
+            })
+        }
+
+        if (!email || !nascimento || !nome) {
+            return res.status(400).json({
+                message: "Body incompleto"
+            })
+        }
+
+        const tokenHash = gerarHashToken(token);
+        const tokenValido = await tokensrepository.buscarTokenValido({
+            tokenHash,
+            finalidade: "editar_dados"
+        })
+
+        if (!tokenValido) {
+            return res.status(404).json({
+                message: "Token invalidado ou já utilizado"
+            })
+        }
+
+        const operacao = await userRepository.atualizarInformacoes({
+            userId,
+            nome,
+            email,
+            nascimento,
+            tokenHashValido: tokenHash
+        })
+
+        if (!operacao) {
+            return res.status(401).json({
+                message: "Token inválido, expirado ou já utilizado."
+            })
+        }
+
+        return res.status(200).json({
+            message: "Informações atualizadas com sucesso!"
+        })
+
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({
+            error: "Erro interno no servidor"
+        })
+    }
+
+}
+
 export const mudarSenha = async (req, res) => {
 
     try {
+
+        const token = req.headers.authorization?.replace("Bearer", "").trim();
+
+        if (!token) {
+            return res.status(400).json({
+                message: "Token não recebido"
+            })
+        }
+
         const userId = req.params.userId
 
         if (!userId) {
@@ -537,21 +612,42 @@ export const mudarSenha = async (req, res) => {
         }
 
         const { novaSenha } = req.body
+
         console.log("Body recebido:", req.body);
         console.log("Nova senha recebida:", novaSenha);
+
         if (!novaSenha) {
             return res.status(400).json({
                 message: "A nova senha não foi recebida"
             })
         }
 
+        const tokenHash = gerarHashToken(token);
+
+        const tokenValido = await tokensrepository.buscarTokenValido({
+            tokenHash,
+            finalidade: "editar_dados"
+        })
+
+        if (!tokenValido) {
+            return res.status(404).json({
+                message: "Token invalidado ou já utilizado"
+            })
+        }
+
         const senhaHash = await bcrypt.hash(novaSenha, 10)
         console.log(senhaHash)
-        const sucesso = await userRepository.mudarSenha(userId, senhaHash)
 
-        if (!sucesso) {
-            return res.status(404).json({
-                message: "Não foi possivel alterar senha"
+        
+        const operacao = await userRepository.atualizarSenha({
+            userId,
+            senha : senhaHash,
+            tokenHashValido: tokenHash
+        })
+
+        if (!operacao) {
+            return res.status(401).json({
+                message: "Token inválido, expirado ou já utilizado."
             })
         }
 
@@ -566,68 +662,6 @@ export const mudarSenha = async (req, res) => {
             error: "Erro interno no servidor"
         })
 
-    }
-}
-
-export const atualizarInformacoes = async (req, res) => {
-
-    try {
-
-        const userId = req.params.userId
-        const { nome, email, nascimento } = req.body
-
-        if (!userId) {
-            return res.status(400).json({
-                msg: "ID do usuario não recebido"
-            })
-        }
-
-        if (!req.body) {
-            return res.status(400).json({
-                msg: "body não recebido"
-            })
-        }
-
-        if (!nome) {
-            return res.status(400).json({
-                msg: "nome não recebido"
-            })
-        }
-
-        if (!email) {
-            return res.status(400).json({
-                msg: "email não recebido"
-            })
-        }
-
-        if (!nascimento) {
-            return res.status(400).json({
-                msg: "data não recebido"
-            })
-        }
-
-        const sucesso = await userRepository.atualizarInformacoes({
-            userId,
-            nome,
-            email,
-            nascimento
-        })
-
-        if (!sucesso) {
-            return res.status(404).json({
-                msg: "Não foi possivel atualizar os dados do usuarios"
-            })
-        }
-
-        return res.status(200).json({
-            message: "Dados atualizados com sucesso"
-        })
-
-    } catch (error) {
-        console.error(error)
-        return res.status(500).json({
-            error: "Erro interno no servidor"
-        })
     }
 }
 

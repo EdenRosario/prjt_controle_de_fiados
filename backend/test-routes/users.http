@@ -116,20 +116,33 @@ Content-Type: application/json
    "status"  :"dasativar"
 }
 
+//fluxo
 ###
 POST http://localhost:3000/auth/validar
 Content-Type: application/json
 
 {
        "username": "@Carlos",
-       "senha": "Es18052003*" 
+       "senha": "Es82250361*" 
 }
 
 
 ###
 PUT http://localhost:3000/auth/1
 Content-Type: application/json
+Authorization: Bearer 0d509827ad9528fe3034a1b73e58938c95a9d1989a17464ca050508bacb58825
 
 {
-       "novaSenha": "Es82250361*" 
-} 
+    "novaSenha": "Es82250361*"
+}
+
+###
+PUT http://localhost:3000/auth/atualizar/1
+Content-Type: application/json
+Authorization: Bearer 7b2e42c806c2d39397929ba313bae794b911fd8bd2ec74d666d21c7609207d83
+
+        {
+        "email" : "kharllos.com.br3@gmail.com",
+        "nascimento" : "2003-05-18",
+        "nome" : "Eden Carlos Rosario"
+        }

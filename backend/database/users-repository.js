@@ -116,7 +116,7 @@ export class DatabasePostgres {
         return resultado.length > 0;
     }
 
-    async atualizarInformacoes({ userId, nome, email, nascimento }) {
+    async atualizarInformacoes({ userId, nome, email, nascimento, tokenHashValido }) {
 
         const dados = {
             nome,
@@ -145,18 +145,82 @@ export class DatabasePostgres {
         valores.push(userId);
 
         const query = `
-            UPDATE usuarios
-            SET ${setClause},
+        UPDATE usuarios
+        SET ${setClause},
             atualizado_em = CURRENT_TIMESTAMP
-            WHERE id = $${valores.length}
+        WHERE id = $${valores.length}
+        RETURNING *;
+    `;
+
+        return await sql.begin(async (tx) => {
+
+           
+            const resultado = await tx.unsafe(query, valores);
+
+            if (!resultado[0]) {
+                return null;
+            }
+
+            
+            const tokenConsumido = await tx`
+            UPDATE tokens_recuperacao
+            SET utilizado = TRUE
+            WHERE token_hash = ${tokenHashValido}
+              AND usuario_id = ${userId}
+              AND finalidade = 'editar_dados'
+              AND expiracao > CURRENT_TIMESTAMP
+              AND utilizado = FALSE
+            RETURNING id;
+        `;
+
+            if (tokenConsumido.length === 0) {
+                throw new Error('Token inválido, expirado ou já utilizado.');
+            }
+
+           
+            return resultado[0];
+
+        });
+
+    }
+
+
+    async atualizarSenha({ userId, senha, tokenHashValido }) {
+
+    return await sql.begin(async (tx) => {
+
+        const resultado = await tx`
+            UPDATE usuarios
+            SET senha_hash = ${senha},
+                atualizado_em = CURRENT_TIMESTAMP
+            WHERE id = ${userId}
             RETURNING *;
         `;
 
-        const resultado = await sql.unsafe(query, valores);
+        if (resultado.length === 0) {
+            return null;
+        }
 
-        return resultado[0] ?? null;
+        const tokenConsumido = await tx`
+            UPDATE tokens_recuperacao
+            SET utilizado = TRUE
+            WHERE token_hash = ${tokenHashValido}
+              AND usuario_id = ${userId}
+              AND finalidade = 'editar_dados'
+              AND expiracao > CURRENT_TIMESTAMP
+              AND utilizado = FALSE
+            RETURNING id;
+        `;
 
-    }
+        if (tokenConsumido.length === 0) {
+            throw new Error('Token inválido, expirado ou já utilizado.');
+        }
+
+        return resultado[0];
+
+    });
+
+}
 
     async recuperarUsuario(email) {
 
@@ -214,30 +278,30 @@ export class DatabasePostgres {
         return resultado[0] || null;
     }
 
-async excluirContaUsuario(id) {
+    async excluirContaUsuario(id) {
 
-    const result = await sql.begin(async (sql) => {
+        const result = await sql.begin(async (sql) => {
 
-        await sql`
+            await sql`
             DELETE FROM codigos_recuperacao
             WHERE usuario_id = ${id}
         `;
 
-        await sql`
+            await sql`
             DELETE FROM tokens_recuperacao
             WHERE usuario_id = ${id}
         `;
 
-        const usuario = await sql`
+            const usuario = await sql`
             DELETE FROM usuarios
             WHERE id = ${id}
             RETURNING id
         `;
 
-        return usuario.length > 0;
-    });
+            return usuario.length > 0;
+        });
 
-    return result;
-}
+        return result;
+    }
 
 };

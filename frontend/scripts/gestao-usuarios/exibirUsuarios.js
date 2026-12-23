@@ -12,10 +12,13 @@ import {
     adminMudarStatusConta,
     adminExcluirContaUsuario
 } from "./usuarios.js";
+
 let tokenRecuperarSenhaRapido = null;
 let emailSolicitanteRecuperarSenha = null;
 let tokenRecuperarSenha = null;
 let userIdModalAttInformacoes = null;
+let userIdModalMudarSenha = null;
+
 const modalCriarAcesso = document.getElementById("modal-criar-acesso");
 const formCriarAcesso = document.getElementById("form-criar-acesso");
 
@@ -884,13 +887,17 @@ const validarDadosAttInfo = async () => {
             usuario,
             senhaAtual
         )
-       
-        userIdModalAttInformacoes = autenticacao.id
+        
+        tokenRecuperarSenhaRapido = autenticacao.tokenParaEnviar
+     
+        userIdModalAttInformacoes = autenticacao.dadosUsuario.id
 
-        const nome = autenticacao.nome
-        const email = autenticacao.email
+        const nome = autenticacao.dadosUsuario.nome
+        
+        const email = autenticacao.dadosUsuario.email
 
-        const dataBanco = autenticacao.data_nascimento
+        const dataBanco = autenticacao.dadosUsuario.data_nascimento
+
         const dataFormatada = dataBanco.split("T")[0]
 
         if (typeof window.showToast === "function") {
@@ -938,7 +945,8 @@ const atualizarInformacoesUsuario = async () => {
 
     try {
 
-        await atualizarInformacoes(
+        const retorno = await atualizarInformacoes(
+            tokenRecuperarSenhaRapido,
             userIdModalAttInformacoes,
             nome,
             email,
@@ -949,7 +957,8 @@ const atualizarInformacoesUsuario = async () => {
             window.showToast("Informações atualizadas com sucesso!", "success");
         }
 
-
+        console.log(retorno.data)
+        console.log(retorno)
         limparFormularioAtualizacao();
 
         if (typeof window.fecharModal === "function") {
@@ -1050,7 +1059,8 @@ const validarDadosRedefinirSenha = async (usuario, senha) => {
         )
         //aqui
         tokenRecuperarSenhaRapido = usuarioAutenticado.tokenParaEnviar
-        console.log(tokenRecuperarSenhaRapido)
+        userIdModalMudarSenha = usuarioAutenticado.dadosUsuario.id
+
         definirEstadoMudarSenha(true);
         window.showToast("[SUCESSO!] Usuário autenticado com sucesso", "success");
 
@@ -1109,7 +1119,18 @@ if (modalMudarSenha && formMudarSenha) {
             return;
         }
 
-        await mudarSenha()
+        
+         if(!senhaForte(novaSenha)){
+            return ;
+         };
+
+         const retorno = await mudarSenha(
+            userIdModalMudarSenha,
+            novaSenha,
+            tokenRecuperarSenhaRapido
+         );
+
+         console.log(retorno)
 
         if (typeof window.showToast === "function") {
             window.showToast("Senha redefinida com sucesso!", "success");
