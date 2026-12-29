@@ -87,7 +87,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/codigo
 Content-Type: application/json
 
 {
-        "parametro": "kharllos.com.br3@gmail.com"
+        "parametro": "@Carlos"
 }
 
 ###

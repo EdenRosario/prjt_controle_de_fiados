@@ -900,7 +900,8 @@ export const solicitarCodigoRecuperacaoSenha = async (req, res) => {
         )
 
         return res.status(200).json({
-            message: "Se os dados corresponderem a uma conta, enviaremos um código de recuperação para o e-mail cadastrado."
+            message: "Se os dados corresponderem a uma conta, enviaremos um código de recuperação para o e-mail cadastrado.",
+            email : usuario.email
         });
 
     } catch (error) {

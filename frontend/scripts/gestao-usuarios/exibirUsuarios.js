@@ -358,18 +358,16 @@ if (modalRecuperarAcesso) {
             return;
         }
 
-        try {
-            const usuarioOuEmail = usuarioRecuperarSenha.value.trim();
+        let usuarioOuEmail = usuarioRecuperarSenha.value;
 
-            if (!usuarioOuEmail) {
-                throw new Error("Informe seu usuário ou e-mail.");
-            };
+        try {
 
             const res = await solicitarCodigoRecuperarSenha(usuarioOuEmail)
 
             if (res) {
-                emailSolicitanteRecuperarSenha = usuarioOuEmail
+                emailSolicitanteRecuperarSenha = res.email
             }
+           
             identificadorRecuperacaoSenha = usuarioOuEmail;
 
             focoRetornoRecuperacaoSenha = document.activeElement;
@@ -887,13 +885,13 @@ const validarDadosAttInfo = async () => {
             usuario,
             senhaAtual
         )
-        
+
         tokenRecuperarSenhaRapido = autenticacao.tokenParaEnviar
-     
+
         userIdModalAttInformacoes = autenticacao.dadosUsuario.id
 
         const nome = autenticacao.dadosUsuario.nome
-        
+
         const email = autenticacao.dadosUsuario.email
 
         const dataBanco = autenticacao.dadosUsuario.data_nascimento
@@ -1119,18 +1117,18 @@ if (modalMudarSenha && formMudarSenha) {
             return;
         }
 
-        
-         if(!senhaForte(novaSenha)){
-            return ;
-         };
 
-         const retorno = await mudarSenha(
+        if (!senhaForte(novaSenha)) {
+            return;
+        };
+
+        const retorno = await mudarSenha(
             userIdModalMudarSenha,
             novaSenha,
             tokenRecuperarSenhaRapido
-         );
+        );
 
-         console.log(retorno)
+        console.log(retorno)
 
         if (typeof window.showToast === "function") {
             window.showToast("Senha redefinida com sucesso!", "success");
@@ -1428,7 +1426,7 @@ if (modalListaUsuarios && tabelaUsuarios) {
             const usuario = encontrarUsuarioSistema(usuarioSelecionadoParaAcao);
 
             if (!usuario) return;
-        
+
             usuario.ativo = true;
 
             await adminMudarStatusConta(usuario.id, "reativar")
@@ -1449,27 +1447,27 @@ if (modalListaUsuarios && tabelaUsuarios) {
     });
 
     document.getElementById("btn-confirmar-exclusao-usuario").addEventListener("click", async () => {
-        
+
         try {
-            
+
             const indiceUsuario = usuariosSistema.findIndex(
                 (usuario) => usuario.id === usuarioSelecionadoParaAcao
             );
-    
+
             if (indiceUsuario === -1) return;
-           
+
             usuariosSistema.splice(indiceUsuario, 1);
             paginaUsuarios = Math.min(
                 paginaUsuarios,
                 Math.max(1, Math.ceil(obterUsuariosFiltrados().length / tamanhoPaginaUsuarios))
             );
-            
+
             await adminExcluirContaUsuario(usuarioSelecionadoParaAcao)
 
             renderizarUsuariosSistema();
-    
+
             if (typeof window.showToast === "function") window.showToast("Usuário excluído com sucesso.", "success");
-    
+
             fecharModalAcaoUsuario(document.getElementById("modal-confirmar-exclusao-usuario"));
 
         } catch (error) {
