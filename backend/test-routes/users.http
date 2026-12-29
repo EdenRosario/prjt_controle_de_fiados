@@ -95,7 +95,7 @@ POST  http://localhost:3000/auth/recuperacao-senha/autorizar
 Content-Type: application/json
 
 {
-        "codigoRecuperacao": "040815",
+        "codigoRecuperacao": "146017",
         "email": "kharllos.com.br3@gmail.com" 
 }
 
