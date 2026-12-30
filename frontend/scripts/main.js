@@ -7,7 +7,7 @@ import './gestao.js';
 import './gestao-contas/exibirClientes.js';
 
 document.addEventListener("click", function(e) {
-    if (e.target.classList.contains("toggle-senha")) {
+    if (e.target.classList.contains("toggle-senha") && !e.target.closest("#modal-recuperar-senha")) {
         const input = e.target.parentElement.querySelector("input");
 
         if (input.type === "password") {

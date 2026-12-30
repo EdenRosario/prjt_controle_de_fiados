@@ -83,7 +83,7 @@ export const solicitarCodigoRecuperarSenha = async (usarioOuEmail) => {
             throw new Error("Preencha o campo com o seu email")
         }
 
-        const response = await fetch(`http://localhost:3000/auth/recuperacao-senha/codigo`, {
+        const response = await fetch(`${API_URL}/auth/recuperacao-senha/codigo`, {
 
             method: "POST",
             headers: { "Content-Type": "application/json" },

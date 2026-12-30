@@ -742,6 +742,18 @@
     cursor: pointer;
 }
 
+#modal-recuperar-senha .reenviar-codigo button:disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+    opacity: 0.7;
+    text-decoration: none;
+}
+
+#modal-recuperar-senha .icone-bloqueio-reenvio {
+    margin-right: 5px;
+    font-size: 0.78em;
+}
+
 #modal-recuperar-senha .reenviar-codigo button:focus-visible {
     border-radius: 3px;
     outline: 2px solid var(--primary);

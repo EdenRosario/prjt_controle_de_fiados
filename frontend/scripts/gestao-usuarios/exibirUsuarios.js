@@ -367,7 +367,7 @@ if (modalRecuperarAcesso) {
             if (res) {
                 emailSolicitanteRecuperarSenha = res.email
             }
-           
+
             identificadorRecuperacaoSenha = usuarioOuEmail;
 
             focoRetornoRecuperacaoSenha = document.activeElement;
@@ -548,6 +548,7 @@ const limparModalRecuperarSenha = () => {
         contadorExpiracao.querySelector("span").textContent = "02:00";
     }
     if (mensagemModalRecuperarSenha) limparMensagemRecuperacao(mensagemModalRecuperarSenha);
+    definirEstadoBotaoReenviarCodigo(false);
     identificadorRecuperacaoSenha = "";
     modalRecuperarSenha?.querySelectorAll(".toggle-senha").forEach((icone) => {
         const campo = icone.parentElement?.querySelector("input");
@@ -555,6 +556,23 @@ const limparModalRecuperarSenha = () => {
         icone.classList.remove("fa-eye-slash");
         icone.classList.add("fa-eye");
     });
+};
+
+const definirEstadoBotaoReenviarCodigo = (bloqueado) => {
+    const botao = document.getElementById("btn-reenviar-codigo");
+    if (!botao) return;
+
+    botao.disabled = bloqueado;
+
+    let icone = botao.querySelector(".icone-bloqueio-reenvio");
+    if (bloqueado && !icone) {
+        icone = document.createElement("i");
+        icone.className = "fa-solid fa-lock icone-bloqueio-reenvio";
+        icone.setAttribute("aria-hidden", "true");
+        botao.prepend(icone);
+    } else if (!bloqueado) {
+        icone?.remove();
+    }
 };
 
 
@@ -594,6 +612,8 @@ const enviarCodigoParaBackend = async () => {
 
         desabilitarCamposCodigo(true);
         desabilitarCamposSenha(false);
+
+        definirEstadoBotaoReenviarCodigo(true);
         window.showToast("Código validado com sucesso", "success");
         pararContador();
 
